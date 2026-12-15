@@ -207,7 +207,7 @@
 				<!-- section 1 -->
 				<div class="row align-items-center">
 					<div class="col-8">
-						<h1 class="mb-0" style="font-size: 24px;">SIÊU DEAL T5 CHÀO
+						<h1 class="mb-0" style="font-size: 24px;">SIÊU DEAL T12 CHÀO
 							HÈ - SALE 50% +++</h1>
 					</div>
 					<div class="col-4">

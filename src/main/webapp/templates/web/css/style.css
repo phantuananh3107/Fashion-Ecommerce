@@ -1864,7 +1864,7 @@ img {
 
 /* End Section 5 - Cart Detail */
 
-/* Css trang sale-t5 */
+/* Sale page styles */
 
 .icon-arrow {
   transition: transform 0.3s ease;
@@ -1953,7 +1953,7 @@ img {
   outline: none;
 }
 
-/* Css trang sale-t5 */
+/* Sale page styles */
 
 /* Product Detail */
 .product-detail .box-breadcumb {
@@ -2050,19 +2050,6 @@ img {
   align-items: center;
 
 }
-.product-detail__color-check{
-  display: flex;
-  align-items: center;
-}
-
-.check-empty{
-  padding: 13px;
-  border: 1px solid #000;
-  border-radius: 50%;
-  background-color: white;
-  margin-right: 15px;
-}
-
 .check-size{
   color:#212121;
   font-size: 16px;
@@ -2114,21 +2101,6 @@ img {
   font-size: 24px;
   margin: 15px 0;
   font-weight: 500;
-}
-
-.product-detail__color .check{
-  padding: 3px 6px;
-  background-color: rgb(118, 38, 38);
-  border-radius: 50%;
-  outline: none;
-  border: none;
-  margin: 10px 0;
-}
-
-.product-detail__color .check i{
-  color: white;
-  font-size: 18px;
-
 }
 
 .product-detail__size{
@@ -2233,6 +2205,12 @@ img {
   color: black
 }
 
+.product-detail__action .add:focus,
+.product-detail__action .add:active {
+  background-color: black;
+  color: #fff;
+}
+
 .product-detail__action .buy{
   padding: 10px 10px;
   border-radius: 20px 0;
@@ -2250,6 +2228,12 @@ img {
   color: white;
 }
 
+.product-detail__action .buy:focus,
+.product-detail__action .buy:active {
+  background-color: black;
+  color: #fff;
+}
+
 
 .product-detail__action .heart{
   padding: 10px 10px;
@@ -2265,6 +2249,12 @@ img {
   transition: 0.2s;
   background-color: black;
   color: white;
+}
+
+.product-detail__action .heart:focus,
+.product-detail__action .heart:active {
+  background-color: black;
+  color: #fff;
 }
 
 .product-detail__action .heart i{
@@ -2725,7 +2715,7 @@ img {
   width: 450px;
   height: 100vh;
   background-color: #ffffff;
-  z-index: 10000 !important;
+  z-index: 10001 !important;
   box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
@@ -2938,6 +2928,26 @@ img {
   text-transform: uppercase;
 }
 
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:link,
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:visited,
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:hover,
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:focus,
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:active {
+  color: #fff;
+}
+
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:hover,
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:focus,
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:active {
+  background-color: #000;
+  text-decoration: none;
+}
+
+.mini-cart-sidebar .mini-cart-footer a.mini-cart-button:focus-visible {
+  outline: 3px solid #777;
+  outline-offset: 3px;
+}
+
 /* Toast Message */
 #toastMessage {
   position: fixed;
@@ -3103,12 +3113,16 @@ img {
 }
 
 .cart-page-wrapper .summary-warning {
-  color: #c92a2a;
+  color: var(--ui-warning-text, #e65100);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
   margin-top: 20px;
   margin-bottom: 20px;
+  padding: 12px;
+  border: 1px solid var(--ui-warning-border, #ffcc80);
+  border-radius: 8px;
+  background-color: var(--ui-warning-background, #fff3e0);
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -3143,6 +3157,19 @@ img {
 .cart-page-wrapper .btn-checkout-large:hover {
   background-color: #dc3545;
   color: #fff;
+}
+
+.cart-page-wrapper a.btn-checkout-large:link,
+.cart-page-wrapper a.btn-checkout-large:visited,
+.cart-page-wrapper a.btn-checkout-large:hover,
+.cart-page-wrapper a.btn-checkout-large:focus,
+.cart-page-wrapper a.btn-checkout-large:active {
+  color: #fff;
+}
+
+.cart-page-wrapper a.btn-checkout-large:focus-visible {
+  outline: 3px solid #777;
+  outline-offset: 3px;
 }
 /* =========================================
    TRANG THANH TOÁN (CHECKOUT PAGE)
@@ -3265,6 +3292,16 @@ img {
   color: #fff;
 }
 
+.checkout-page-wrapper button.btn-checkout-large:focus,
+.checkout-page-wrapper button.btn-checkout-large:active {
+  color: #fff;
+}
+
+.checkout-page-wrapper button.btn-checkout-large:focus-visible {
+  outline: 3px solid #777;
+  outline-offset: 3px;
+}
+
 
 /* =========================================================
    CSS CHO TRANG THANH TOÁN THÀNH CÔNG (Style TA shop)
@@ -3303,15 +3340,20 @@ img {
   /* border: 1px solid #e1e1e1; */
 }
 
+.success-card.ui-success-panel {
+  border: 1px solid var(--ui-success-border, #a5d6a7);
+  background: var(--ui-success-background, #e8f5e9);
+}
+
 /* --- Các class bên dưới giữ nguyên --- */
 .icon-check {
   font-size: 80px;
-  color: #222;
+  color: var(--ui-success-text, #1b5e20);
   margin-bottom: 25px;
 }
 
 .success-title {
-  color: #222;
+  color: var(--ui-success-text, #1b5e20);
   font-size: 26px; /* Tăng nhẹ font title */
   font-weight: bold;
   text-transform: uppercase;

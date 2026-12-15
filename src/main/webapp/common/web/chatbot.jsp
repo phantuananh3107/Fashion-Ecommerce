@@ -296,7 +296,13 @@
     }
 
     .chatbot-toggle-btn.hidden {
-        display: none;  /* Ẩn nút khi widget mở */
+        display: none;
+    }
+
+    body.cart-drawer-open #chatbot-widget,
+    body.cart-drawer-open #chatbot-toggle-btn {
+        visibility: hidden;
+        pointer-events: none;  /* Ẩn nút khi widget mở */
     }
 
     /* Responsive Design */

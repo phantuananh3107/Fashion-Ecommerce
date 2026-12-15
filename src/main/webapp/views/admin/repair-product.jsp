@@ -14,7 +14,7 @@
     <div class="card">
         <div class="card-body">
             <c:if test="${not empty error}">
-                <div class="alert alert-danger fade show">${error}</div>
+                <div class="alert alert-danger ui-notice ui-notice-error fade show">${error}</div>
             </c:if>
             <form id="formUpdateProductIvy" action="${pageContext.request.contextPath}/admin/admin-repair-product" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="productId" value="${product.productId}">

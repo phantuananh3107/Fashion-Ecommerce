@@ -45,7 +45,7 @@ function renderProducts() {
               </div>
               <div class="d-flex justify-content-end gap-2">
                 <a href="admin-repair-product?id=${product.id}" class="btn btn-sm btn-outline-warning" title="Sửa"><i class="bi bi-pencil"></i></a>
-                <a href="admin-delete-product?id=${product.id}" class="btn btn-sm btn-outline-danger inner-remove" title="Xóa"><i class="bi bi-trash"></i></a>
+                <a href="admin-delete-product?id=${product.id}" class="btn btn-sm btn-outline-danger inner-remove" title="Xóa" data-confirm="Bạn có chắc muốn chuyển sản phẩm này vào thùng rác?" data-confirm-danger="true"><i class="bi bi-trash"></i></a>
                 <a href="admin-detail-product?id=${product.id}" class="btn btn-sm btn-outline-info" title="Chi tiết"><i class="bi bi-eye"></i></a>
               </div>
             </div>

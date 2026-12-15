@@ -43,6 +43,12 @@
       </li>
       <!-- End Charts Nav -->
 
+      <li class="nav-item">
+        <a class="nav-link collapsed" href="<c:url value='/admin/recommendation-report'/>">
+          <i class="bi bi-graph-up-arrow"></i><span>Báo cáo gợi ý</span>
+        </a>
+      </li>
+
       <li class="nav-heading">Pages</li>
 
       <li class="nav-item">
@@ -61,13 +67,6 @@
       </li>
       <!-- End F.A.Q Page Nav -->
 
-      <li class="nav-item">
-        <a class="nav-link collapsed" href="#tintuc">
-          <i class="bi-newspaper"></i>
-          <span>Tin tức & Cập nhật</span>
-        </a>
-      </li>
-      <!-- End Contact Page Nav -->
     </ul>
   </aside>
 

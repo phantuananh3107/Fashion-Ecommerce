@@ -4,7 +4,7 @@
 
 <div class="checkout-page-wrapper container py-5">
     <c:if test="${param.error == 'sepay_config_missing'}">
-        <div class="alert alert-danger" role="alert">
+        <div class="alert alert-danger ui-notice ui-notice-error" role="alert">
             Thanh toán QR đang thiếu cấu hình tài khoản nhận tiền. Vui lòng chọn COD hoặc liên hệ quản trị viên.
         </div>
     </c:if>

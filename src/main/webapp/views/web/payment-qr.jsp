@@ -35,7 +35,7 @@
                 <h2 class="qr-title">Quét mã QR để thanh toán</h2>
 
                 <c:if test="${not qrConfigured}">
-                    <div class="qr-fallback qr-config-error">
+                    <div class="qr-fallback qr-config-error ui-notice ui-notice-warning">
                         Thanh toán QR hiện chưa được cấu hình đầy đủ. Vui lòng chọn phương thức khác
                         hoặc liên hệ quản trị viên.
                     </div>
@@ -104,7 +104,8 @@
 
                 <%-- Nút hủy thanh toán (Điều 6) --%>
                 <form method="POST" action="${pageContext.request.contextPath}/customer/payment"
-                      onsubmit="return confirm('Bạn có chắc muốn hủy thanh toán này?');"
+                      data-confirm="Bạn có chắc muốn hủy thanh toán này?"
+                      data-confirm-danger="true"
                       class="qr-cancel-form">
                     <input type="hidden" name="action" value="cancel">
                     <input type="hidden" name="orderId" value="${order.orderId}">
@@ -143,7 +144,7 @@
 .btn-copy:hover { background:#f0f0f0; }
 .qr-countdown { margin:20px 0 8px; font-size:1rem; color:#e67e22; font-weight:600; }
 .qr-notice { background:#fffde7; border:1px solid #ffe082; border-radius:8px; padding:10px 14px; font-size:.85rem; color:#555; margin:12px 0 20px; }
-.qr-config-error { background:#fff3cd; border:1px solid #ffecb5; border-radius:8px; padding:16px; color:#664d03; }
+.qr-config-error { border-radius:8px; padding:16px; }
 .qr-cancel-form { margin-top:8px; }
 .btn-cancel-payment { background:none; border:2px solid #e74c3c; color:#e74c3c; border-radius:8px; padding:8px 20px; cursor:pointer; font-weight:600; transition:.2s; }
 .btn-cancel-payment:hover { background:#e74c3c; color:#fff; }
@@ -225,8 +226,8 @@
         const el = document.getElementById(id);
         if (!el) return;
         navigator.clipboard.writeText(el.textContent.trim())
-            .then(function(){ alert('Đã sao chép!'); })
-            .catch(function(){ alert('Trình duyệt không hỗ trợ copy tự động.'); });
+            .then(function(){ UI.toast('Đã sao chép!', 'success'); })
+            .catch(function(){ UI.toast('Trình duyệt không hỗ trợ copy tự động.', 'error'); });
     };
 })();
 </script>
