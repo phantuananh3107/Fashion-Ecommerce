@@ -9,7 +9,7 @@ if (tableSection6) {
         if (removeBtn) {
             const orderId = removeBtn.dataset.orderId;
 
-            const confirmed = confirm("Bạn có chắc chắn muốn xóa không?");
+            const confirmed = await UI["confirm"]("Bạn có chắc chắn muốn xóa đơn hàng này?", { danger: true });
             if (!confirmed) return;
 
             try {
@@ -25,13 +25,13 @@ if (tableSection6) {
                     // Xoá khỏi giao diện
                     const row = removeBtn.closest("tr");
                     parent.removeChild(row);
-                    alert("Đã xóa đơn hàng thành công.");
+                    UI.toast("Đã xóa đơn hàng thành công.", "success");
                 } else {
-                    alert("Xóa đơn hàng thất bại!");
+                    UI.toast("Xóa đơn hàng thất bại!", "error");
                 }
             } catch (error) {
                 console.error("Lỗi khi gửi yêu cầu:", error);
-                alert("Lỗi khi gửi yêu cầu đến server.");
+                UI.toast("Lỗi khi gửi yêu cầu đến server.", "error");
             }
         }
     });

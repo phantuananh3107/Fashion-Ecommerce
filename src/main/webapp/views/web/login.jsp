@@ -101,7 +101,7 @@
 								</div>
 
 								<c:if test="${not empty param.error}">
-									<div class="alert alert-danger text-center" style="border-radius: 10px; padding: 10px; margin-bottom: 20px;">
+									<div class="alert alert-danger ui-notice ui-notice-error text-center" style="border-radius: 10px; padding: 10px; margin-bottom: 20px;">
 										<c:choose>
 											<c:when test="${param.error == 'empty'}">
 												<i class="fa-solid fa-circle-exclamation"></i> Vui lòng nhập đầy đủ thông tin!

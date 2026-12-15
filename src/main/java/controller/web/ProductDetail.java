@@ -50,6 +50,15 @@ public class ProductDetail extends HttpServlet {
                     java.util.List<recommend.RecommendedProduct> alsoBoughtProducts = recService.alsoBought(productId, 6);
                     java.util.List<recommend.RecommendedProduct> similarProducts = recService.similarTo(productId, 6);
 
+                    for (recommend.RecommendedProduct item : alsoBoughtProducts) {
+                        service.BehaviorTracker.trackImpression(
+                                userId, sessionId, item.getProduct().getProductId(), item.getSource());
+                    }
+                    for (recommend.RecommendedProduct item : similarProducts) {
+                        service.BehaviorTracker.trackImpression(
+                                userId, sessionId, item.getProduct().getProductId(), item.getSource());
+                    }
+
                     request.setAttribute("alsoBoughtProducts", alsoBoughtProducts);
                     request.setAttribute("similarProducts", similarProducts);
                 }

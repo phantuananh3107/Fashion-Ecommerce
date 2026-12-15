@@ -59,6 +59,15 @@ public class HomeController extends HttpServlet {
             List<recommend.RecommendedProduct> trendingProducts = recService.trending(8);
             List<recommend.RecommendedProduct> recentlyViewedProducts = recService.recentlyViewed(userId, sessionId, 8);
 
+            for (recommend.RecommendedProduct item : trendingProducts) {
+                service.BehaviorTracker.trackImpression(
+                        userId, sessionId, item.getProduct().getProductId(), item.getSource());
+            }
+            for (recommend.RecommendedProduct item : recentlyViewedProducts) {
+                service.BehaviorTracker.trackImpression(
+                        userId, sessionId, item.getProduct().getProductId(), item.getSource());
+            }
+
             // 4. Đẩy dữ liệu ra ngoài file home.jsp
             req.setAttribute("newArrivals", newArrivals);
             req.setAttribute("saleProducts", saleProducts);

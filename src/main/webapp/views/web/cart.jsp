@@ -108,7 +108,7 @@
                     <span class="summary-value"><fmt:formatNumber value="${sum}" pattern="###,###"/>đ</span>
                 </div>
 
-                <div class="summary-warning">
+                <div class="summary-warning ui-notice-warning">
                     <i class="fa-solid fa-circle-exclamation"></i> Không thanh toán cho Shipper khi chưa nhận hàng !
                 </div>
 

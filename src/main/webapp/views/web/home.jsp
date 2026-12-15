@@ -229,7 +229,7 @@
 	<!-- Section 2 more: Best Seller -->
 	<div class="section-2">
 		<div class="container">
-			<h2 class="box-title">RẠNG RỠ THÁNG 6 ƯU ĐÃI LỚN - GIẢM tới 60% CÁC
+			<h2 class="box-title">RẠNG RỠ THÁNG 12 ƯU ĐÃI LỚN - GIẢM tới 60% CÁC
 				SẢN PHẨM</h2>
 			<div class="swiper swiperSection2">
 				<div class="swiper-wrapper">
@@ -305,7 +305,7 @@
 	<!-- Section 3 -->
 	<div class="section-3">
 		<div class="container">
-			<h2 class="box-title">NEW COLLECTION 2025</h2>
+			<h2 class="box-title">NEW COLLECTION 2026</h2>
 			<div class="inner-wrap">
 				<div class="inner-item">
 					<a href="#"> <img
@@ -344,13 +344,14 @@
 						<div class="swiper-slide product-item">
 							<div class="inner-tag tag-uppercase" style="background-color: #6c757d; color: #fff;">Đã xem</div>
 							<div class="inner-image">
-								<a href="<c:url value='/public/product-detail?id=${product.productId}&ref=${rec.source}'/>">
+								<a href="<c:url value='/public/product-detail?id=${product.productId}&ref=HOME_RECENT'/>">
 									<img src="<c:url value='${product.productImage}'/>" alt="${product.productName}">
+									<img src="<c:url value='${product.productImage}'/>" alt="${product.productName}" class="hover-img">
 								</a>
 							</div>
 							<div class="inner-content">
 								<h3 class="inner-title">
-									<a href="<c:url value='/public/product-detail?id=${product.productId}&ref=${rec.source}'/>">${product.productName}</a>
+									<a href="<c:url value='/public/product-detail?id=${product.productId}&ref=HOME_RECENT'/>">${product.productName}</a>
 								</h3>
 								<div class="price-product">
 									<div class="inner-price">

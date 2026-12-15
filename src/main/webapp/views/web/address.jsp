@@ -41,7 +41,7 @@
 
             <c:choose>
                 <c:when test="${empty addressList}">
-                    <div class="alert alert-info">Bạn chưa có địa chỉ giao hàng nào. Vui lòng thêm địa chỉ mới.</div>
+                    <div class="alert alert-info ui-notice ui-notice-info">Bạn chưa có địa chỉ giao hàng nào. Vui lòng thêm địa chỉ mới.</div>
                 </c:when>
                 <c:otherwise>
                     <c:forEach var="addr" items="${addressList}">

@@ -17,7 +17,7 @@ $(document).ready(function() {
         var voucherCode = voucherInput.val().trim();
 
         if (voucherCode === "") {
-            alert("Vui lòng nhập mã giảm giá!");
+            UI.toast("Vui lòng nhập mã giảm giá!", "error");
             return;
         }
 
@@ -42,13 +42,13 @@ $(document).ready(function() {
                     // 3. Cập nhật số tiền cuối cùng
                     $("#final-total-display").text(totalAfter.toLocaleString() + "đ");
 
-                    showToast("Áp dụng mã " + voucherCode + " thành công!");
+                    showToast("Áp dụng mã " + voucherCode + " thành công!", "success");
                 } else {
-                    alert(response.message);
+                    UI.toast(response.message, "error");
                 }
             },
             error: function() {
-                showToast("Không thể kết nối với máy chủ để kiểm tra mã!");
+                showToast("Không thể kết nối với máy chủ để kiểm tra mã!", "error");
             }
         });
     });

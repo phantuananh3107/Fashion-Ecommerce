@@ -29,11 +29,17 @@ public class RecommendationReport extends HttpServlet {
         List<Map<String, Object>> topRecProducts = new ArrayList<>();
 
         // 1. CTR per recommendation source
-        String ctrSql = "SELECT source, "
-                      + "SUM(CASE WHEN event_type = 'IMPRESSION' THEN 1 ELSE 0 END) AS impressions, "
-                      + "SUM(CASE WHEN event_type = 'CLICK' THEN 1 ELSE 0 END) AS clicks "
-                      + "FROM recommendation_event "
-                      + "GROUP BY source";
+        String ctrSql = "SELECT sources.source, "
+                      + "SUM(CASE WHEN re.event_type = 'IMPRESSION' THEN 1 ELSE 0 END) AS impressions, "
+                      + "SUM(CASE WHEN re.event_type = 'CLICK' THEN 1 ELSE 0 END) AS clicks "
+                      + "FROM (SELECT 'HOME_PERSONAL' AS source "
+                      + "UNION SELECT 'HOME_TRENDING' "
+                      + "UNION SELECT 'DETAIL_ALSO_BOUGHT' "
+                      + "UNION SELECT 'DETAIL_SIMILAR' "
+                      + "UNION SELECT 'CART_PERSONAL') sources "
+                      + "LEFT JOIN recommendation_event re ON re.source = sources.source "
+                      + "AND re.source <> 'HOME_RECENT' "
+                      + "GROUP BY sources.source";
 
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(ctrSql);
@@ -44,12 +50,18 @@ public class RecommendationReport extends HttpServlet {
                 String source = rs.getString("source");
                 long impressions = rs.getLong("impressions");
                 long clicks = rs.getLong("clicks");
-                double ctr = impressions > 0 ? (clicks * 100.0 / impressions) : 0.0;
+                Double ctr = null;
+                if (impressions > 0) {
+                    double calculatedCtr = clicks * 100.0 / impressions;
+                    if (calculatedCtr <= 100.0) {
+                        ctr = Math.round(calculatedCtr * 100.0) / 100.0;
+                    }
+                }
 
                 map.put("source", source);
                 map.put("impressions", impressions);
                 map.put("clicks", clicks);
-                map.put("ctr", Math.round(ctr * 100.0) / 100.0);
+                map.put("ctr", ctr);
                 ctrList.add(map);
             }
         } catch (SQLException e) {

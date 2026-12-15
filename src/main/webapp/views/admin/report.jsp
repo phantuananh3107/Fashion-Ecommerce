@@ -14,7 +14,7 @@
     </div>
 
     <c:if test="${not empty error}">
-        <div class="alert alert-danger">${error}</div>
+        <div class="alert alert-danger ui-notice ui-notice-error">${error}</div>
     </c:if>
 
     <section class="section dashboard">

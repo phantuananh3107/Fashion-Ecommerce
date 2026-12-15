@@ -42,7 +42,7 @@
 								<!-- HIỂN THỊ THÔNG BÁO LỖI CHI TIẾT -->
 								<c:set var="errorStatus" value="${not empty error ? error : param.error}" />
 								<c:if test="${not empty errorStatus}">
-									<div class="alert alert-danger text-center" style="border-radius: 10px; padding: 10px; margin-bottom: 20px; font-size: 14px;">
+									<div class="alert alert-danger ui-notice ui-notice-error text-center" style="border-radius: 10px; padding: 10px; margin-bottom: 20px; font-size: 14px;">
 										<c:choose>
 											<c:when test="${errorStatus == 'empty'}">
 												<i class="fa-solid fa-circle-exclamation"></i> Vui lòng nhập đầy đủ thông tin!
@@ -134,7 +134,7 @@
 		var confirmPassword = document.getElementById('confirmPassword').value;
 
 		if (password !== confirmPassword) {
-			alert('Mật khẩu và Xác nhận mật khẩu không khớp!');
+			UI.toast('Mật khẩu và Xác nhận mật khẩu không khớp!', 'error');
 			event.preventDefault();
 		}
 	});

@@ -214,7 +214,7 @@
                 </ul>
               </li>
 
-              <li><a href="saleT5" class="active"><span>ƯU ĐÃI LỚN THÁNG 5</span><i class="fa-solid fa-plus"></i></a></li>
+              <li><a href="saleT5" class="active"><span>ƯU ĐÃI LỚN THÁNG 12</span><i class="fa-solid fa-plus"></i></a></li>
               <li><a href="#"><span>Bộ sưu tập</span><i class="fa-solid fa-plus"></i></a></li>
               <li><a href="#"><span>LIFESTYLE</span></a></li>
               <li><a href="#"><span>Về chúng tôi</span><i class="fa-solid fa-plus"></i></a></li>
@@ -293,7 +293,7 @@
           </li>
 
           <li>
-            <a href="saleT5" class="active">Ưu đãi lớn tháng 5</a>
+            <a href="saleT5" class="active">Ưu đãi lớn tháng 12</a>
           </li>
           <li>
             <a href="#">Bộ sưu tập</a>
@@ -401,7 +401,8 @@
   });
 
   function confirmLogout() {
-    if (confirm("Bạn có chắc chắn muốn đăng xuất khỏi hệ thống TA shop không?")) {
+    UI["confirm"]("Bạn có chắc chắn muốn đăng xuất khỏi hệ thống TA shop không?").then(function (confirmed) {
+      if (!confirmed) return;
       if (window.clearChatHistoryOnLogout) {
         window.clearChatHistoryOnLogout();
       }
@@ -410,7 +411,7 @@
       sessionStorage.removeItem('chatbot_chat_history'); // Xóa dữ liệu mới
        localStorage.removeItem('chatbot_chat_history');   // Dọn dẹp nốt dữ liệu cũ của ngày hôm trước (nếu còn kẹt)
       window.location.href = '${pageContext.request.contextPath}/logout';
-    }
+    });
   }
 
   const searchWrapper = document.querySelector('.search-wrapper');

@@ -92,8 +92,10 @@ if(btnRegister) {
     }
 
     if(isValid) {
-      formRegister.submit();
-      alert("Đăng ký thành công!");
+      UI.toast("Đăng ký thành công!", "success");
+      window.setTimeout(function () {
+        formRegister.submit();
+      }, 800);
     }
     
   })

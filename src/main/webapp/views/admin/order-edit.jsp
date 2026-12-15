@@ -16,7 +16,7 @@
       <div class="col-12">
         <h1 class="box-title">Đơn hàng: DH#${order.orderId}</h1>
         <c:if test="${param.status == 'success'}">
-          <div class="alert alert-success alert-dismissible fade show">Cập nhật đơn hàng thành công!</div>
+          <div class="alert alert-success ui-notice ui-notice-success alert-dismissible fade show">Cập nhật đơn hàng thành công!</div>
         </c:if>
       </div>
       <div class="col-12">
