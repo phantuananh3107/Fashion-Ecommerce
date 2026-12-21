@@ -143,8 +143,14 @@
         border-radius: 10px;
         max-width: 85%;
         word-wrap: break-word;
+        white-space: pre-wrap;
         line-height: 1.4;
         font-size: 14px;
+    }
+
+    .bot-message .message-bubble a {
+        color: #667eea;
+        text-decoration: underline;
     }
 
     /* User Message */
