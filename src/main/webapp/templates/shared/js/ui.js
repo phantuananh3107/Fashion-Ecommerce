@@ -137,7 +137,8 @@
       const toastType = ["success", "error", "warning", "info"].includes(options.type) ? options.type : "info";
       const icon = document.createElement("span");
       const content = document.createElement("span");
-      const defaultDuration = toastType === "success" ? 3000 : toastType === "error" ? 5000 : toastType === "warning" ? 4500 : 3500;
+      const closeButton = document.createElement("button");
+      const defaultDuration = 2800;
       const duration = Number.isFinite(options.duration) && options.duration >= 0 ? options.duration : defaultDuration;
 
       toast.className = "ui-toast is-" + toastType;
@@ -146,7 +147,15 @@
       icon.setAttribute("aria-hidden", "true");
       icon.textContent = toastType === "success" ? "✓" : toastType === "error" ? "×" : toastType === "warning" ? "!" : "i";
       content.textContent = String(message);
-      toast.append(icon, content);
+      closeButton.type = "button";
+      closeButton.className = "ui-toast-close";
+      closeButton.setAttribute("aria-label", "Đóng thông báo");
+      closeButton.textContent = "×";
+      closeButton.addEventListener("click", function () {
+        toast.classList.remove("is-visible");
+        window.setTimeout(function () { toast.remove(); }, 170);
+      });
+      toast.append(icon, content, closeButton);
       getToastRegion().appendChild(toast);
       window.requestAnimationFrame(function () {
         toast.classList.add("is-visible");

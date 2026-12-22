@@ -41,19 +41,10 @@ if (formOrderEdit) {
     }
 
     if (isValid) {
-      UI.toast("Cập nhật thành công!", "success");
-      window.setTimeout(function () {
-        formOrderEdit.submit();
-      }, 800);
+      formOrderEdit.submit();
     }
   });
 }
 
 // End Validate Order Edit
 
-const btnUpdateProduct = document.querySelector(".btn-update-product");
-if(btnUpdateProduct) {
-  btnUpdateProduct.addEventListener("click", () => {
-    UI.toast("Cập nhật thành công", "success");
-  })
-}

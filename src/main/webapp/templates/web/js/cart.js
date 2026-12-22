@@ -1,4 +1,4 @@
-const contextPath = window.location.pathname.includes('/jsp_servlet_war_exploded') ? '/jsp_servlet_war_exploded' : '';
+const contextPath = window.APP_CONTEXT || '';
 
 function setCartDrawerOpen(isOpen) {
     $('#miniCartSidebar, #miniCartOverlay').toggleClass('active', isOpen);
@@ -40,7 +40,7 @@ $(document).ready(function() {
         if (currentQty < maxQty) {
             updateCartQuantity(pid, size, 'up');
         } else {
-            showToast("Kho chỉ còn tối đa " + maxQty + " sản phẩm!", "warning");
+            UI.toast("Kho chỉ còn tối đa " + maxQty + " sản phẩm!", "warning");
         }
     });
 
@@ -51,7 +51,7 @@ $(document).ready(function() {
         const currentQty = parseInt($input.val()) || 1;
 
         if (currentQty <= 1) {
-            showToast('! Đã xóa sản phẩm khỏi giỏ hàng', "success");
+            UI.toast("Đã xóa sản phẩm khỏi giỏ hàng", "success");
         }
         updateCartQuantity(pid, size, 'down');
     });
@@ -62,7 +62,7 @@ $(document).ready(function() {
 
         if (!isNaN(val)) {
             if (val > maxQty) {
-                showToast("Kho chỉ còn tối đa " + maxQty + " sản phẩm!", "warning");
+                UI.toast("Kho chỉ còn tối đa " + maxQty + " sản phẩm!", "warning");
                 $(this).val(maxQty); // Ép lùi về số max của kho ngay lập tức
             }
         }
@@ -112,7 +112,7 @@ function updateCartQuantity(pid, size, action, qty = 0) {
     }, function() {
         refreshCartUI(true);
     }).fail(function() {
-        showToast('✗ Lỗi cập nhật số lượng', "error");
+        UI.toast("Lỗi cập nhật số lượng", "error");
     });
 }
 
@@ -154,7 +154,7 @@ function deleteCartItem(pid, size) {
         productId: pid,
         size: size
     }, function() {
-        showToast('! Đã xóa sản phẩm khỏi giỏ hàng', "success");
+        UI.toast("Đã xóa sản phẩm khỏi giỏ hàng", "success");
         refreshCartUI(true);
     });
 }
@@ -165,46 +165,3 @@ function updateCartBadge() {
     $('#cartBadge').text(rowCount);
 }
 
-let toastTimeout;
-function showToast(message, duration = 3000) {
-    $('#ivyAppToast').remove();
-    clearTimeout(toastTimeout);
-
-    if ($('#ivyToastCSS').length === 0) {
-        $('head').append(`
-            <style id="ivyToastCSS">
-                #ivyAppToast {
-                    position: fixed !important;
-                    top: 100px !important;
-                    right: -450px; 
-                    min-width: 300px !important;
-                    padding: 16px 24px !important;
-                    border-radius: 8px !important;
-                    z-index: 9999999 !important;
-                    color: #fff !important;
-                    font-weight: 600 !important;
-                    box-shadow: 0 4px 15px rgba(0,0,0,0.25) !important;
-                    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-                    bottom: auto !important;
-                }
-                #ivyAppToast.active { right: 20px !important; }
-            </style>
-        `);
-    }
-
-    const $toast = $('<div id="ivyAppToast"></div>');
-    $('body').append($toast);
-
-    let bgColor = '#28a745';
-    let msgLower = message.toLowerCase();
-    if (msgLower.includes('xóa') || message.includes('!')) bgColor = '#dc3545';
-    else if (msgLower.includes('lỗi') || msgLower.includes('vui lòng') || msgLower.includes('chỉ còn')) bgColor = '#ffc107';
-
-    $toast.text(message).css({ 'background-color': bgColor, 'color': (bgColor === '#ffc107' ? '#000' : '#fff') });
-    setTimeout(() => { $toast.addClass('active'); }, 10);
-
-    toastTimeout = setTimeout(() => {
-        $toast.removeClass('active');
-        setTimeout(() => { $toast.remove(); }, 500);
-    }, duration);
-}

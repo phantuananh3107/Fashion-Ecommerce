@@ -353,7 +353,7 @@
         $(".product-detail__num-incre, .product-detail__num-decre").off("click").on("click", function(e) {
             e.preventDefault();
             if (!isSelectedSize()) {
-                showToast("Vui lòng chọn size sản phẩm!", "error");
+                UI.toast("Vui lòng chọn size sản phẩm!", "error");
                 return false;
             }
 
@@ -366,7 +366,7 @@
                 if (currentQuantity < maxQuantity) {
                     currentQuantity++;
                 } else {
-                    showToast("Xin lỗi, kho chỉ còn tối đa " + maxQuantity + " sản phẩm!", "warning");
+                    UI.toast("Xin lỗi, kho chỉ còn tối đa " + maxQuantity + " sản phẩm!", "warning");
                 }
             } else if ($(this).hasClass("product-detail__num-decre")) {
                 if (currentQuantity > 1) {
@@ -387,7 +387,7 @@
             }
             // Xử lý nếu gõ số vượt quá tồn kho
             else if (val > maxQuantity) {
-                showToast("Xin lỗi, kho chỉ còn tối đa " + maxQuantity + " sản phẩm!", "warning");
+                UI.toast("Xin lỗi, kho chỉ còn tối đa " + maxQuantity + " sản phẩm!", "warning");
                 $(this).val(maxQuantity);
             }
             // Hợp lệ
@@ -404,12 +404,12 @@
             e.stopImmediatePropagation(); // CẤM MỌI FILE JS KHÁC CHẠY
 
             if (!isLoggedIn) {
-                showToast("Vui lòng đăng nhập để thực hiện chức năng này!", "error");
+                UI.toast("Vui lòng đăng nhập để thực hiện chức năng này!", "error");
                 return false;
             }
 
             if (!isSelectedSize()) {
-                showToast("Vui lòng chọn size sản phẩm!", "error");
+                UI.toast("Vui lòng chọn size sản phẩm!", "error");
                 return false;
             }
 
@@ -431,16 +431,16 @@
                 },
                 success: function(response) {
                     if (response.status === 'success') {
-                        showToast('Thêm sản phẩm vào giỏ hàng thành công!', "success");
+                        UI.toast('Thêm sản phẩm vào giỏ hàng thành công!', "success");
                         if (typeof refreshCartUI === 'function') {
                             refreshCartUI(false);
                         }
                     } else {
-                        showToast(response.message, "error");
+                        UI.toast(response.message, "error");
                     }
                 },
                 error: function() {
-                    showToast('Lỗi khi thêm sản phẩm vào giỏ!', "error");
+                    UI.toast('Lỗi khi thêm sản phẩm vào giỏ!', "error");
                 }
             });
         });
@@ -453,12 +453,12 @@
             e.stopImmediatePropagation(); // CẤM MỌI FILE JS KHÁC CHẠY
 
             if (!isLoggedIn) {
-                showToast("Vui lòng đăng nhập để thực hiện chức năng này!", "error");
+                UI.toast("Vui lòng đăng nhập để thực hiện chức năng này!", "error");
                 return false;
             }
 
             if (!isSelectedSize()) {
-                showToast("Vui lòng chọn size sản phẩm trước khi mua hàng!", "error");
+                UI.toast("Vui lòng chọn size sản phẩm trước khi mua hàng!", "error");
                 return false;
             }
 
@@ -482,11 +482,11 @@
                     if (response.status === 'success') {
                         window.location.href = '${pageContext.request.contextPath}/customer/cart';
                     } else {
-                        showToast(response.message, "error");
+                        UI.toast(response.message, "error");
                     }
                 },
                 error: function() {
-                    showToast('Có lỗi xảy ra, vui lòng thử lại!', "error");
+                    UI.toast('Có lỗi xảy ra, vui lòng thử lại!', "error");
                 }
             });
         });
@@ -497,7 +497,7 @@
             e.stopImmediatePropagation();
 
             if (!isLoggedIn) {
-                showToast("Vui lòng đăng nhập để thực hiện chức năng này!", "error");
+                UI.toast("Vui lòng đăng nhập để thực hiện chức năng này!", "error");
                 return false;
             }
 
@@ -512,21 +512,21 @@
                 dataType: 'json',
                 success: function(response) {
                     if (response.status === 'unauthorized') {
-                        showToast("Vui lòng đăng nhập lại!", "error");
+                        UI.toast("Vui lòng đăng nhập lại!", "error");
                     }
                     else if (response.status === 'added') {
                         button.addClass("active");
                         icon.removeClass("bi-heart").addClass("bi-heart-fill text-danger");
-                        showToast(response.message, "success");
+                        UI.toast(response.message, "success");
                     }
                     else if (response.status === 'removed') {
                         button.removeClass("active");
                         icon.removeClass("bi-heart-fill text-danger").addClass("bi-heart");
-                        showToast(response.message, "success");
+                        UI.toast(response.message, "success");
                     }
                 },
                 error: function() {
-                    showToast('Lỗi kết nối, vui lòng thử lại!', "error");
+                    UI.toast('Lỗi kết nối, vui lòng thử lại!', "error");
                 }
             });
         });
