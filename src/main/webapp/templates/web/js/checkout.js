@@ -12,12 +12,12 @@ $(document).ready(function() {
         var voucherCode = voucherInput.val().trim();
 
         if (voucherCode === "") {
-            UI.toast("Vui lòng nhập mã giảm giá!", "error");
+            UI.toast("Vui lòng nhập mã giảm giá!", { type: "error", duration: 2800 });
             return;
         }
 
         $.ajax({
-            url: window.location.origin + "/jsp_servlet_war_exploded/api/check-voucher",
+            url: (window.APP_CONTEXT || '') + "/api/check-voucher",
             type: "GET",
             data: { code: voucherCode },
             success: function(response) {
@@ -33,13 +33,13 @@ $(document).ready(function() {
 
                     $("#final-total-display").text(totalAfter.toLocaleString() + "đ");
 
-                    showToast("Áp dụng mã " + voucherCode + " thành công!", "success");
+                    UI.toast("Áp dụng mã " + voucherCode + " thành công!", { type: "success", duration: 2800 });
                 } else {
-                    UI.toast(response.message, "error");
+                    UI.toast(response.message, { type: "error", duration: 2800 });
                 }
             },
             error: function() {
-                showToast("Không thể kết nối với máy chủ để kiểm tra mã!", "error");
+                UI.toast("Không thể kết nối với máy chủ để kiểm tra mã!", { type: "error", duration: 2800 });
             }
         });
     });
