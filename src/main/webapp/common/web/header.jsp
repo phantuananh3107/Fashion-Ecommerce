@@ -470,12 +470,12 @@
       if (!file) return;
 
       if (!file.type || !file.type.startsWith('image/')) {
-        alert('Vui lòng chọn 1 tệp hình ảnh (JPG, PNG, WEBP…).');
+        UI.toast('Vui lòng chọn 1 tệp hình ảnh (JPG, PNG, WEBP…).', 'error');
         imageSearchInput.value = '';
         return;
       }
       if (file.size > MAX_IMAGE_BYTES) {
-        alert('Ảnh quá lớn. Vui lòng chọn ảnh dưới 8MB.');
+        UI.toast('Ảnh quá lớn. Vui lòng chọn ảnh dưới 8MB.', 'error');
         imageSearchInput.value = '';
         return;
       }

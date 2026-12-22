@@ -92,10 +92,7 @@ if(btnRegister) {
     }
 
     if(isValid) {
-      UI.toast("Đăng ký thành công!", "success");
-      window.setTimeout(function () {
-        formRegister.submit();
-      }, 800);
+      formRegister.submit();
     }
     
   })
