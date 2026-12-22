@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -98,59 +99,203 @@ def _resolve_topic(topic: str | None, query: str) -> str:
     return topic if topic else "shipping"
 
 
+# ---------------------------------------------------------------------------
+# Tách "loại sản phẩm" khỏi câu hỏi/từ khóa (dùng cho search_products).
+# Người dùng hay gõ ngắn kiểu "quần", "quần nữ", "áo khoác" — entity extraction
+# có thể không trích được keyword, nên tool tự suy ra loại sản phẩm từ câu.
+# Danh sách được xếp cụm dài trước để "quần jean" không bị cắt thành "quần".
+# ---------------------------------------------------------------------------
+_PRODUCT_TYPE_TERMS = sorted(
+    [
+        "áo thun", "áo sơ mi", "áo khoác", "áo len", "áo polo", "áo hoodie",
+        "quần jean", "quần short", "quần sooc", "quần tây", "quần âu",
+        "quần kaki", "quần dài", "quần nỉ", "quần bò", "quần jogger",
+        "chân váy", "set đồ", "set bộ", "crop top", "hoodie",
+        "váy", "đầm", "áo", "quần", "giày", "túi", "mũ", "nón", "khăn", "dép",
+    ],
+    key=len,
+    reverse=True,
+)
+
+
+def _strip_accents(text: str) -> str:
+    text = text.replace("đ", "d").replace("Đ", "D")
+    nfkd = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in nfkd if not unicodedata.combining(c))
+
+
+def _as_list(v: Any) -> list[str]:
+    """Entity trích bằng regex có thể là list (khớp nhiều lần) — chuẩn hóa thành list[str]."""
+    if v is None:
+        return []
+    if isinstance(v, (list, tuple, set)):
+        return [str(x).strip() for x in v if str(x).strip()]
+    s = str(v).strip()
+    return [s] if s else []
+
+
+def _extract_type_terms(text: str) -> list[str]:
+    """
+    Tìm các loại sản phẩm có trong câu (chấp nhận cả không dấu: 'quan nu' → ['quần']).
+    Cụm dài được khớp trước rồi che đi để không bị bắt lại thành từ đơn
+    ('áo thun' không bị tách thành 'áo').
+    """
+    if not text:
+        return []
+    masked = _strip_accents(text.lower())
+    found: list[str] = []
+    for term in _PRODUCT_TYPE_TERMS:
+        pat = _strip_accents(term.lower())
+        m = re.search(rf"(?<!\w){re.escape(pat)}(?!\w)", masked)
+        if m:
+            found.append(term)
+            masked = masked[:m.start()] + " " * (m.end() - m.start()) + masked[m.end():]
+    return found
+
+
+def _extract_gender(text: str) -> str:
+    """Suy ra giới tính từ câu (nam/nữ, kể cả không dấu). Trả '' nếu không có."""
+    if not text:
+        return ""
+    m = re.search(r"(?<!\w)(nam|nu)(?!\w)", _strip_accents(text.lower()))
+    if not m:
+        return ""
+    return "nam" if m.group(1) == "nam" else "nữ"
+
+
+def _parse_max_price(price_range: str) -> float | None:
+    """Parse 'dưới 300k' → 300000. Chỉ áp dụng cho cận trên (dưới / tối đa)."""
+    m = re.search(
+        r"(?:dưới|duoi|tối đa|toi da)\D*(\d+(?:[.,]\d+)?)\s*(k|nghìn|ngan|ngàn)?",
+        (price_range or "").lower(),
+    )
+    if not m:
+        return None
+    try:
+        num = float(m.group(1).replace(",", "."))
+    except ValueError:
+        return None
+    return num * 1000 if m.group(2) else num
+
+
 def search_products(args: dict[str, Any], query: str = "") -> dict[str, Any]:
-    keyword = (args.get("keyword") or "").strip()
-    category = (args.get("category") or "").strip()
-    color = (args.get("color") or "").strip()
-    size = (args.get("size") or "").strip()
-    gender = (args.get("gender") or "").strip().lower()
+    """
+    Tìm sản phẩm theo loại (keyword/category), màu, size, giới tính, giá tối đa.
+
+    Quy tắc khớp loại sản phẩm:
+      - Chỉ khớp TÊN sản phẩm / TÊN danh mục, không khớp mô tả — mô tả của áo
+        vẫn có thể nhắc đến "quần" nên khớp mô tả cho kết quả sai loại.
+      - Nếu không ra kết quả nào mới thử lại có mô tả (fallback giữ khả năng tìm
+        theo chất liệu/đặc điểm trong mô tả).
+      - Khi keyword/category trống (khách chỉ gõ "quần nữ"), tự tách loại sản
+        phẩm và giới tính từ chính câu hỏi.
+      - Sản phẩm khớp ở tên được xếp trước sản phẩm chỉ khớp ở tên danh mục.
+    """
+    keyword = " ".join(_as_list(args.get("keyword")))
+    category = " ".join(_as_list(args.get("category")))
+    color_items = _as_list(args.get("color"))
+    size_items = _as_list(args.get("size"))
+    gender = " ".join(_as_list(args.get("gender"))).lower()
     max_price = args.get("max_price")
 
-    where = ["p.isDeleted = 0"]
-    params: list[Any] = []
-    extra_joins = ""
-
-    if keyword:
-        where.append("(p.product_name LIKE %s OR c.category_name LIKE %s OR p.product_description LIKE %s)")
-        params += [f"%{keyword}%", f"%{keyword}%", f"%{keyword}%"]
-    if category:
-        where.append("(p.product_name LIKE %s OR c.category_name LIKE %s)")
-        params += [f"%{category}%", f"%{category}%"]
-    if color:
-        where.append("p.product_color LIKE %s")
-        params.append(f"%{color}%")
-    if size:
-        where.append("p.product_size LIKE %s")
-        params.append(f"%{size}%")
-
-    if gender in ("nam", "nu", "nữ"):
-        root = "NAM" if gender == "nam" else "NỮ"
-        extra_joins += " LEFT JOIN category pc ON c.parent_id = pc.category_id"
-        extra_joins += " LEFT JOIN category ppc ON pc.parent_id = ppc.category_id"
-        where.append("(c.category_name = %s OR pc.category_name = %s OR ppc.category_name = %s)")
-        params += [root, root, root]
-
-    sql = (
-        "SELECT p.id, p.product_name, p.product_color, p.product_size, "
-        "p.product_price, p.discount_percent, p.product_quantity, c.category_name "
-        f"FROM product p LEFT JOIN category c ON p.category_id = c.category_id{extra_joins} "
-        f"WHERE {' AND '.join(where)} ORDER BY p.discount_percent DESC, p.product_quantity DESC LIMIT 20"
+    term_source = " ".join(x for x in (keyword, category) if x)
+    terms = (
+        _extract_type_terms(term_source)
+        or _extract_type_terms(query)
+        or ([term_source] if term_source else [])
     )
+    if gender not in ("nam", "nu", "nữ"):
+        gender = _extract_gender(f"{term_source} {query}")
+    if max_price in (None, "") and args.get("price_range"):
+        max_price = _parse_max_price(str(args.get("price_range")))
+
+    def _build_sql(include_description: bool) -> tuple[str, list[Any]]:
+        where = ["p.isDeleted = 0"]
+        params: list[Any] = []
+
+        if terms:
+            ors = []
+            for t in terms:
+                like = f"%{t}%"
+                if include_description:
+                    ors.append(
+                        "(p.product_name LIKE %s OR c.category_name LIKE %s "
+                        "OR p.product_description LIKE %s)"
+                    )
+                    params += [like, like, like]
+                else:
+                    ors.append("(p.product_name LIKE %s OR c.category_name LIKE %s)")
+                    params += [like, like]
+            where.append("(" + " OR ".join(ors) + ")")
+
+        if color_items:
+            ors = ["p.product_color LIKE %s" for _ in color_items]
+            params += [f"%{c}%" for c in color_items]
+            where.append("(" + " OR ".join(ors) + ")")
+
+        if size_items:
+            ors = []
+            for sz in size_items:
+                # FIND_IN_SET: size 'L' không khớp nhầm với 'XL'
+                for tok in re.split(r"[\s,/]+", sz):
+                    tok = tok.strip().upper()
+                    if tok:
+                        ors.append(
+                            "FIND_IN_SET(%s, REPLACE(UPPER(p.product_size), ' ', '')) > 0"
+                        )
+                        params.append(tok)
+            if ors:
+                where.append("(" + " OR ".join(ors) + ")")
+
+        joins = ""
+        if gender in ("nam", "nu", "nữ"):
+            root = "NAM" if gender == "nam" else "NỮ"
+            joins = (
+                " LEFT JOIN category pc ON c.parent_id = pc.category_id"
+                " LEFT JOIN category ppc ON pc.parent_id = ppc.category_id"
+            )
+            where.append(
+                "(c.category_name = %s OR pc.category_name = %s OR ppc.category_name = %s)"
+            )
+            params += [root, root, root]
+
+        if max_price not in (None, ""):
+            try:
+                mp = float(max_price)
+                where.append(
+                    "(p.product_price * (100 - COALESCE(p.discount_percent, 0)) / 100) <= %s"
+                )
+                params.append(mp)
+            except (TypeError, ValueError):
+                pass
+
+        order = "p.discount_percent DESC, p.product_quantity DESC"
+        order_params: list[Any] = []
+        if terms:
+            name_like = " OR ".join(["p.product_name LIKE %s"] * len(terms))
+            order = f"({name_like}) DESC, " + order
+            order_params = [f"%{t}%" for t in terms]
+
+        sql = (
+            "SELECT p.id, p.product_name, p.product_color, p.product_size, "
+            "p.product_price, p.discount_percent, p.product_quantity, c.category_name "
+            f"FROM product p LEFT JOIN category c ON p.category_id = c.category_id{joins} "
+            f"WHERE {' AND '.join(where)} ORDER BY {order} LIMIT 20"
+        )
+        return sql, params + order_params
 
     conn = _connect()
     try:
         with conn.cursor() as cur:
+            sql, params = _build_sql(include_description=False)
             cur.execute(sql, params)
             rows = cur.fetchall()
+            if not rows and terms:
+                sql, params = _build_sql(include_description=True)
+                cur.execute(sql, params)
+                rows = cur.fetchall()
     finally:
         conn.close()
-
-    if max_price:
-        try:
-            mp = float(max_price)
-            rows = [r for r in rows if _final_price(r["product_price"], r["discount_percent"]) <= mp]
-        except (TypeError, ValueError):
-            pass
 
     items = []
     for r in rows[:5]:
