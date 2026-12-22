@@ -19,6 +19,8 @@ Quy tắc:
 Ví dụ:
 - "tìm áo thun đen size M" → gọi search_products(keyword="áo thun", color="đen", size="M")
 - "quần trên 2 triệu" → gọi search_products(keyword="quần", min_price=2000000)
+- "áo thun nào bán chạy nhất" → gọi rank_products(metric="best_selling", keyword="áo thun")
+- "sản phẩm xem nhiều nhất" → gọi rank_products(metric="most_viewed")
 - "đơn DH1234 đến đâu" → gọi get_order(order_code="DH1234")
 - "ship bao lâu" → gọi lookup_faq(topic="shipping")
 - "có mã giảm giá không" → gọi lookup_faq(topic="promotion")
@@ -41,6 +43,27 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                     "max_price": {"type": "number", "description": "Giá tối đa (VNĐ), dùng cho 'dưới', 'tối đa', 'rẻ hơn'"},
                 },
                 "required": ["keyword"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "rank_products",
+            "description": "Xếp hạng sản phẩm theo giá rẻ nhất/đắt nhất, số lượng mua nhiều nhất hoặc lượt xem nhiều nhất. Có thể lọc theo loại sản phẩm/giới tính.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "metric": {
+                        "type": "string",
+                        "enum": ["cheapest", "most_expensive", "best_selling", "most_viewed"],
+                        "description": "Tiêu chí xếp hạng",
+                    },
+                    "keyword": {"type": "string", "description": "Loại sản phẩm: 'quần', 'áo thun'... Bỏ trống nếu hỏi chung"},
+                    "gender": {"type": "string", "description": "'nam' hoặc 'nữ' nếu khách có nhắc"},
+                    "limit": {"type": "integer", "description": "Số sản phẩm trả về, 1-5 (mặc định 3)"},
+                },
+                "required": ["metric"],
             },
         },
     },

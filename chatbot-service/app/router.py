@@ -14,6 +14,7 @@ RULE_TRUSTED_INTENTS = {"greeting", "goodbye", "thanks", "out_of_scope"}
 
 DEFAULT_TOOL_BY_INTENT: dict[str, tuple[str | None, dict[str, Any]]] = {
     "find_product": ("search_products", {}),
+    "product_ranking": ("rank_products", {}),
     "check_availability": ("check_stock", {}),
     "price_query": ("search_products", {}),
     "promotion_query": ("lookup_faq", {"topic": "promotion"}),
@@ -89,7 +90,8 @@ class HybridRouter:
             return True
         if r["intent"] == "track_order":
             return True
-        if r["intent"] in ("price_query", "check_policy", "complaint", "review_query", "promotion_query"):
+        if r["intent"] in ("price_query", "product_ranking", "check_policy", "complaint",
+                           "review_query", "promotion_query"):
             return True
         if r["intent"] == "find_product":
             return False

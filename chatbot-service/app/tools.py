@@ -426,6 +426,173 @@ def search_products(args: dict[str, Any], query: str = "") -> dict[str, Any]:
     return {"total": len(rows), "products": items}
 
 
+# ---------------------------------------------------------------------------
+# Xếp hạng sản phẩm: rẻ nhất / đắt nhất / mua nhiều nhất / xem nhiều nhất.
+# Chỉ đọc cột/bảng CÓ SẴN: product.product_price + discount_percent,
+# OrderDetail.quantity_sold + `order`.order_status (theo TopSellingImpl.java),
+# user_behavior_log.event_type = 'VIEW'. Không đổi schema/không thêm cột.
+# ---------------------------------------------------------------------------
+_RANKING_HINTS: list[tuple[str, list[str]]] = [
+    ("most_viewed", [
+        "xem nhiều nhất", "được xem nhiều nhất", "lượt xem cao nhất", "phổ biến nhất",
+        "xem nhieu nhat", "duoc xem nhieu nhat", "luot xem cao nhat", "pho bien nhat",
+    ]),
+    ("best_selling", [
+        "mua nhiều nhất", "bán chạy nhất", "bán nhiều nhất", "top bán chạy", "bán chạy",
+        "mua nhieu nhat", "ban chay nhat", "ban nhieu nhat", "top ban chay", "ban chay",
+    ]),
+    ("cheapest", [
+        "rẻ nhất", "giá rẻ nhất", "giá thấp nhất", "thấp nhất", "giá nhỏ nhất",
+        "re nhat", "gia re nhat", "gia thap nhat", "thap nhat", "gia nho nhat",
+    ]),
+    ("most_expensive", [
+        "đắt nhất", "giá đắt nhất", "giá cao nhất", "cao nhất",
+        "dat nhat", "gia dat nhat", "gia cao nhat", "cao nhat",
+    ]),
+]
+
+_RANKING_LABELS = {
+    "cheapest": "rẻ nhất",
+    "most_expensive": "đắt nhất",
+    "best_selling": "mua nhiều nhất",
+    "most_viewed": "xem nhiều nhất",
+}
+
+
+def _extract_ranking_metric(text: str) -> str | None:
+    low = _strip_accents(text.lower())
+    for metric, hints in _RANKING_HINTS:
+        if any(_strip_accents(h) in low for h in hints):
+            return metric
+    return None
+
+
+def rank_products(args: dict[str, Any], query: str = "") -> dict[str, Any]:
+    """Top sản phẩm theo tiêu chí; lọc được theo loại sản phẩm/giới tính/màu."""
+    metric = str(args.get("metric") or args.get("ranking_metric") or "").strip().lower()
+    if metric not in _RANKING_LABELS:
+        metric = _extract_ranking_metric(query)
+    if metric not in _RANKING_LABELS:
+        return {
+            "found": False,
+            "message": "Bạn muốn mình xếp hạng theo rẻ nhất, đắt nhất, mua nhiều nhất hay xem nhiều nhất ạ?",
+        }
+
+    try:
+        limit = max(1, min(int(args.get("limit") or 3), 5))
+    except (TypeError, ValueError):
+        limit = 3
+
+    keyword = " ".join(_as_list(args.get("keyword")))
+    category = " ".join(_as_list(args.get("category")))
+    color_items = _as_list(args.get("color"))
+    gender = " ".join(_as_list(args.get("gender"))).lower()
+    term_source = " ".join(x for x in (keyword, category) if x)
+    terms = (
+        _extract_type_terms(term_source)
+        or _extract_type_terms(query)
+        or ([term_source] if term_source else [])
+    )
+    if gender not in ("nam", "nu", "nữ"):
+        gender = _extract_gender(f"{term_source} {query}")
+    scope_text = (
+        " ".join(terms) if terms
+        else ("sản phẩm " + gender if gender in ("nam", "nu", "nữ") else "các sản phẩm")
+    )
+
+    # Giá sau giảm giá — cùng cách tính với search_products / giá hiển thị trên web
+    price_expr = "(p.product_price * (100 - COALESCE(p.discount_percent, 0)) / 100)"
+    extra_joins = ""
+    where = ["p.isDeleted = 0", "p.product_price > 0"]
+    params: list[Any] = []
+
+    if terms:
+        ors = []
+        for t in terms:
+            ors.append("(p.product_name LIKE %s OR c.category_name LIKE %s)")
+            params += [f"%{t}%", f"%{t}%"]
+        where.append("(" + " OR ".join(ors) + ")")
+    if color_items:
+        ors = ["p.product_color LIKE %s" for _ in color_items]
+        params += [f"%{c}%" for c in color_items]
+        where.append("(" + " OR ".join(ors) + ")")
+    if gender in ("nam", "nu", "nữ"):
+        root = "NAM" if gender == "nam" else "NỮ"
+        extra_joins += (
+            " LEFT JOIN category pc ON c.parent_id = pc.category_id"
+            " LEFT JOIN category ppc ON pc.parent_id = ppc.category_id"
+        )
+        where.append("(c.category_name = %s OR pc.category_name = %s OR ppc.category_name = %s)")
+        params += [root, root, root]
+
+    if metric in ("cheapest", "most_expensive"):
+        metric_expr = price_expr
+        order_dir = "ASC" if metric == "cheapest" else "DESC"
+    elif metric == "best_selling":
+        # Khớp TopSellingImpl.java: chỉ đơn 'Thành công'/'Đã xác nhận'
+        extra_joins += (
+            " LEFT JOIN (SELECT od.product_id, SUM(od.quantity_sold) AS metric_value "
+            " FROM OrderDetail od JOIN `order` o ON od.order_id = o.order_id "
+            " WHERE o.order_status IN ('Thành công', 'Đã xác nhận') "
+            " GROUP BY od.product_id) m ON m.product_id = p.id"
+        )
+        metric_expr = "COALESCE(m.metric_value, 0)"
+        where.append("m.metric_value > 0")  # không có đơn bán → trả lời thật, không bịa
+        order_dir = "DESC"
+    else:  # most_viewed
+        extra_joins += (
+            " LEFT JOIN (SELECT product_id, COUNT(*) AS metric_value "
+            " FROM user_behavior_log WHERE UPPER(event_type) = 'VIEW' "
+            " GROUP BY product_id) m ON m.product_id = p.id"
+        )
+        metric_expr = "COALESCE(m.metric_value, 0)"
+        where.append("m.metric_value > 0")  # require event_type VIEW thực tế
+        order_dir = "DESC"
+
+    sql = (
+        "SELECT p.id, p.product_name, p.product_color, p.product_size, "
+        "p.product_price, p.discount_percent, p.product_quantity, c.category_name, "
+        f"{metric_expr} AS metric_value "
+        "FROM product p LEFT JOIN category c ON p.category_id = c.category_id"
+        f"{extra_joins} WHERE {' AND '.join(where)} "
+        f"ORDER BY metric_value {order_dir}, p.id DESC LIMIT {limit}"
+    )
+    conn = _connect()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+            rows = cur.fetchall()
+    finally:
+        conn.close()
+
+    label = _RANKING_LABELS[metric]
+    if not rows:
+        return {
+            "found": False, "metric": metric, "metric_label": label, "scope": scope_text,
+            "message": f"Mình chưa có dữ liệu để xếp hạng {scope_text} theo tiêu chí {label} ạ.",
+        }
+
+    items = []
+    for r in rows:
+        final = _final_price(r["product_price"], r["discount_percent"])
+        items.append({
+            "id": r["id"],
+            "name": r["product_name"],
+            "price": final,
+            "price_text": _fmt_price(final),
+            "color": r["product_color"],
+            "size": r["product_size"],
+            "stock": r["product_quantity"],
+            "category": r["category_name"],
+            "metric_value": int(float(r["metric_value"] or 0)),
+            "product_url": f"/public/product-detail?id={r['id']}&ref=chatbot",
+        })
+    return {
+        "found": True, "metric": metric, "metric_label": label, "scope": scope_text,
+        "total": len(items), "products": items,
+    }
+
+
 def check_stock(args: dict[str, Any], query: str = "") -> dict[str, Any]:
     name = (args.get("product_name") or args.get("keyword") or "").strip()
     size = (args.get("size") or "").strip()
@@ -611,6 +778,7 @@ def get_reviews(args: dict[str, Any], query: str = "") -> dict[str, Any]:
 
 _DISPATCH = {
     "search_products": search_products,
+    "rank_products": rank_products,
     "check_stock": check_stock,
     "lookup_faq": lookup_faq,
     "get_order": get_order,

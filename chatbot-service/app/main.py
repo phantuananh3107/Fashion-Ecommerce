@@ -158,6 +158,30 @@ def _render_tool_reply(tool: str | None, result: dict[str, Any], ask_missing: st
         lines.append("Bạn xem chi tiết và chọn size trước khi đặt nhé!")
         return "\n".join(lines)
 
+    if tool == "rank_products":
+        if not result.get("found"):
+            return result.get("message", "Mình chưa xếp hạng được sản phẩm lúc này.")
+        products = result.get("products", [])
+        label = result.get("metric_label", "nổi bật")
+        scope = (result.get("scope") or "").strip()
+        if not scope or scope == "các sản phẩm":
+            title = f"Top {len(products)} sản phẩm {label} của shop:"
+        else:
+            title = f"Top {len(products)} {scope} {label} của shop:"
+        lines = [title]
+        for p in products:
+            extra = ""
+            if result.get("metric") == "best_selling":
+                extra = f" – đã bán {p.get('metric_value', 0)}"
+            elif result.get("metric") == "most_viewed":
+                extra = f" – {p.get('metric_value', 0)} lượt xem"
+            lines.append(
+                f'• <a href="{p.get("product_url", "#")}" target="_blank" rel="noopener noreferrer">'
+                f'{p.get("name", "Sản phẩm")}</a> – {p.get("price_text", "")}{extra}'
+            )
+        lines.append("Bạn xem chi tiết và chọn size trước khi đặt nhé!")
+        return "\n".join(lines)
+
     if tool == "check_stock":
         if not result.get("found"):
             return result.get("message", "Mình chưa kiểm tra được tồn kho sản phẩm này.")
