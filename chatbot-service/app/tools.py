@@ -163,24 +163,120 @@ def _extract_gender(text: str) -> str:
     return "nam" if m.group(1) == "nam" else "nữ"
 
 
-def _parse_max_price(price_range: str) -> float | None:
-    """Parse 'dưới 300k' → 300000. Chỉ áp dụng cho cận trên (dưới / tối đa)."""
-    m = re.search(
-        r"(?:dưới|duoi|tối đa|toi da)\D*(\d+(?:[.,]\d+)?)\s*(k|nghìn|ngan|ngàn)?",
-        (price_range or "").lower(),
-    )
-    if not m:
+def _price_value(num_text: str, unit: str | None) -> float | None:
+    """'300k' → 300000; '2 triệu' → 2000000; '1.500.000' → 1500000; '500' → 500000."""
+    s = (num_text or "").strip()
+    if not s:
         return None
     try:
-        num = float(m.group(1).replace(",", "."))
+        if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", s):
+            value = float(re.sub(r"[.,]", "", s))  # dấu chấm/phẩy là phân cách nghìn
+        else:
+            value = float(s.replace(",", "."))
     except ValueError:
         return None
-    return num * 1000 if m.group(2) else num
+    u = (unit or "").lower()
+    if u in ("triệu", "trieu", "tr"):
+        return value * 1_000_000
+    if u:
+        return value * 1_000
+    # Số trần: >= 1000 coi là VNĐ ("2000000"); số nhỏ (500, 800...) hiểu là nghìn
+    return value if value >= 1000 else value * 1_000
+
+
+# (regex cụm so sánh, loại cận giá) — cụm đứng TRƯỚC con số trong câu
+_PRICE_COMPARATORS: list[tuple[str, str]] = [
+    (
+        r"(?:dưới|duoi|nhỏ hơn|nho hon|thấp hơn|thap hon|rẻ hơn|re hon|ít hơn|it hon|"
+        r"tối đa|toi da|không quá|khong qua)",
+        "max",
+    ),
+    (
+        r"(?:trên|tren|cao hơn|cao hon|lớn hơn|lon hon|đắt hơn|dat hon|nhiều hơn|nhieu hon|"
+        r"từ|tu)",
+        "min",
+    ),
+]
+
+_PRICE_NUM = (
+    r"(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*"
+    r"(triệu|trieu|tr|nghìn|nghin|ngàn|ngan|ngh|k)?"
+)
+
+
+def _parse_price_constraints(text: str) -> tuple[float | None, float | None, list[str]]:
+    """
+    Parse ràng buộc giá trong câu người dùng (có dấu hoặc không dấu):
+      - 'dưới 300k' / 'rẻ hơn 500 nghìn' / 'tối đa 1 triệu'  → giá tối đa
+      - 'trên 2 triệu' / 'từ 1tr' / 'cao hơn 500k' / '2 triệu trở lên' → giá tối thiểu
+      - 'từ 500k đến 1 triệu'                               → cả hai đầu
+    Trả về (min_price, max_price, danh sách cụm giá đã nhận diện).
+    """
+    t = (text or "").lower()
+    if not t:
+        return None, None, []
+    min_p: float | None = None
+    max_p: float | None = None
+    phrases: list[str] = []
+
+    def _mask(fragment: str) -> None:
+        nonlocal t
+        t = t.replace(fragment, " " * len(fragment), 1)
+
+    # 1) Khoảng giá đầy đủ: 'từ 500k đến 1 triệu'
+    m = re.search(
+        rf"(?:từ|tu)\s*(?:giá\s*)?{_PRICE_NUM}\s*(?:đến|den|tới|toi)\s*{_PRICE_NUM}", t
+    )
+    if m:
+        v1 = _price_value(m.group(1), m.group(2))
+        v2 = _price_value(m.group(3), m.group(4))
+        if v1 is not None and v2 is not None:
+            min_p, max_p = min(v1, v2), max(v1, v2)
+            phrases.append(m.group(0))
+            _mask(m.group(0))
+
+    # 2) Cụm so sánh đứng SAU số: '2 triệu trở lên'
+    m = re.search(rf"{_PRICE_NUM}\s*(?:trở lên|tro len)", t)
+    if m:
+        v = _price_value(m.group(1), m.group(2))
+        if v is not None:
+            min_p = v
+            phrases.append(m.group(0))
+            _mask(m.group(0))
+
+    # 3) Cụm so sánh đứng TRƯỚC số: 'trên 2 triệu', 'dưới 600k'...
+    for pat, kind in _PRICE_COMPARATORS:
+        m = re.search(rf"(?<!\w){pat}\s*(?:giá\s*)?{_PRICE_NUM}", t)
+        if not m:
+            continue
+        v = _price_value(m.group(1), m.group(2))
+        if v is None:
+            continue
+        if kind == "min":
+            min_p = v
+        else:
+            max_p = v
+        phrases.append(m.group(0))
+        _mask(m.group(0))
+
+    if min_p is not None and max_p is not None and min_p > max_p:
+        # Mâu thuẫn (vd 'trên 2 triệu dưới 1 triệu') → bỏ cả hai để không lọc sai
+        return None, None, phrases
+    return min_p, max_p, phrases
+
+
+def _to_float(v: Any) -> float | None:
+    if v in (None, ""):
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
 
 
 def search_products(args: dict[str, Any], query: str = "") -> dict[str, Any]:
     """
-    Tìm sản phẩm theo loại (keyword/category), màu, size, giới tính, giá tối đa.
+    Tìm sản phẩm theo loại (keyword/category), màu, size, giới tính, khoảng giá.
 
     Quy tắc khớp loại sản phẩm:
       - Chỉ khớp TÊN sản phẩm / TÊN danh mục, không khớp mô tả — mô tả của áo
@@ -196,7 +292,6 @@ def search_products(args: dict[str, Any], query: str = "") -> dict[str, Any]:
     color_items = _as_list(args.get("color"))
     size_items = _as_list(args.get("size"))
     gender = " ".join(_as_list(args.get("gender"))).lower()
-    max_price = args.get("max_price")
 
     term_source = " ".join(x for x in (keyword, category) if x)
     terms = (
@@ -206,8 +301,18 @@ def search_products(args: dict[str, Any], query: str = "") -> dict[str, Any]:
     )
     if gender not in ("nam", "nu", "nữ"):
         gender = _extract_gender(f"{term_source} {query}")
-    if max_price in (None, "") and args.get("price_range"):
-        max_price = _parse_max_price(str(args.get("price_range")))
+
+    # Ràng buộc giá: câu hỏi có so sánh rõ ràng ("trên 2 triệu", "dưới 600k",
+    # "từ 500k đến 1 triệu"...) thì ưu tiên theo câu hỏi — tránh việc LLM/entity
+    # đoán sai hướng (vd hiểu "trên" thành max_price).
+    q_min, q_max, price_phrases = _parse_price_constraints(
+        " ".join(_as_list(args.get("price_range"))) + " " + query
+    )
+    if q_min is not None or q_max is not None:
+        min_price, max_price = q_min, q_max
+    else:
+        min_price = _to_float(args.get("min_price"))
+        max_price = _to_float(args.get("max_price"))
 
     def _build_sql(include_description: bool) -> tuple[str, list[Any]]:
         where = ["p.isDeleted = 0"]
@@ -234,16 +339,22 @@ def search_products(args: dict[str, Any], query: str = "") -> dict[str, Any]:
             where.append("(" + " OR ".join(ors) + ")")
 
         if size_items:
+            price_text = " ".join(price_phrases)
             ors = []
             for sz in size_items:
                 # FIND_IN_SET: size 'L' không khớp nhầm với 'XL'
                 for tok in re.split(r"[\s,/]+", sz):
                     tok = tok.strip().upper()
-                    if tok:
-                        ors.append(
-                            "FIND_IN_SET(%s, REPLACE(UPPER(p.product_size), ' ', '')) > 0"
-                        )
-                        params.append(tok)
+                    if not tok:
+                        continue
+                    # Số size bị trùng với số trong cụm giá ("dưới 30 nghìn")
+                    # → không được hiểu 30 là size quần
+                    if tok.isdigit() and re.search(rf"(?<!\d){tok}(?!\d)", price_text):
+                        continue
+                    ors.append(
+                        "FIND_IN_SET(%s, REPLACE(UPPER(p.product_size), ' ', '')) > 0"
+                    )
+                    params.append(tok)
             if ors:
                 where.append("(" + " OR ".join(ors) + ")")
 
@@ -259,15 +370,17 @@ def search_products(args: dict[str, Any], query: str = "") -> dict[str, Any]:
             )
             params += [root, root, root]
 
-        if max_price not in (None, ""):
-            try:
-                mp = float(max_price)
-                where.append(
-                    "(p.product_price * (100 - COALESCE(p.discount_percent, 0)) / 100) <= %s"
-                )
-                params.append(mp)
-            except (TypeError, ValueError):
-                pass
+        if min_price is not None:
+            where.append(
+                "(p.product_price * (100 - COALESCE(p.discount_percent, 0)) / 100) >= %s"
+            )
+            params.append(min_price)
+
+        if max_price is not None:
+            where.append(
+                "(p.product_price * (100 - COALESCE(p.discount_percent, 0)) / 100) <= %s"
+            )
+            params.append(max_price)
 
         order = "p.discount_percent DESC, p.product_quantity DESC"
         order_params: list[Any] = []

@@ -18,6 +18,7 @@ Quy tắc:
 
 Ví dụ:
 - "tìm áo thun đen size M" → gọi search_products(keyword="áo thun", color="đen", size="M")
+- "quần trên 2 triệu" → gọi search_products(keyword="quần", min_price=2000000)
 - "đơn DH1234 đến đâu" → gọi get_order(order_code="DH1234")
 - "ship bao lâu" → gọi lookup_faq(topic="shipping")
 - "có mã giảm giá không" → gọi lookup_faq(topic="promotion")
@@ -36,7 +37,8 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                     "category": {"type": "string", "description": "Danh mục, ví dụ 'áo', 'quần', 'váy', 'giày'"},
                     "color": {"type": "string", "description": "Màu sắc, ví dụ 'đen', 'trắng', 'xanh'"},
                     "size": {"type": "string", "description": "Kích cỡ, ví dụ 'S', 'M', 'L', 'XL'"},
-                    "max_price": {"type": "number", "description": "Giá tối đa (VNĐ)"},
+                    "min_price": {"type": "number", "description": "Giá tối thiểu (VNĐ), dùng cho 'trên', 'từ', 'hơn'"},
+                    "max_price": {"type": "number", "description": "Giá tối đa (VNĐ), dùng cho 'dưới', 'tối đa', 'rẻ hơn'"},
                 },
                 "required": ["keyword"],
             },

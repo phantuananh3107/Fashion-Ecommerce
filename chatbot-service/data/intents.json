@@ -163,7 +163,7 @@
     "phone": "\\b0\\d{9,10}\\b",
     "size": "\\b(XXS|XS|S|M|L|XL|XXL|2XL|3XL|28|29|30|31|32|34|36|38|40|42)\\b",
     "color": "\\b(đỏ|den|đen|trắng|trang|xanh|vàng|vang|hồng|hong|tím|tim|nâu|nau|be|kem|xám|xam)\\b",
-    "price_range": "(?:dưới|duoi|tren|trên|từ|tu).*\\d+[kK]?",
+    "price_range": "(?:dưới|duoi|tren|trên|từ|tu|cao hơn|cao hon|thấp hơn|thap hon|rẻ hơn|re hon|tối đa|toi da|không quá|khong qua)\\s*(?:giá\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:triệu|trieu|tr|nghìn|nghin|ngàn|ngan|ngh|k)?",
     "keyword": "(áo thun|áo sơ mi|áo khoác|áo len|áo polo|áo hoodie|quần jean|quần short|quần sooc|quần tây|quần âu|quần kaki|quần dài|quần nỉ|chân váy|set đồ|set bộ|crop top|maxi|hoodie|váy|đầm|quần|áo|giày|túi)\\b",
     "gender": "\\b(nam|nữ|nam giới|nữ giới)\\b"
   },
