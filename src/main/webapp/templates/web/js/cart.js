@@ -1,8 +1,3 @@
-/**
- * TA shop - Cart Logic (SSR Version)
- * Fix: Validate ngay khi người dùng gõ số, bắt sự kiện phím Enter và gửi API chuẩn xác.
- */
-
 const contextPath = window.location.pathname.includes('/jsp_servlet_war_exploded') ? '/jsp_servlet_war_exploded' : '';
 
 function setCartDrawerOpen(isOpen) {
@@ -35,9 +30,6 @@ $(document).ready(function() {
         setCartDrawerOpen(false);
     });
 
-    // ==========================================
-    // TĂNG SỐ LƯỢNG (+)
-    // ==========================================
     $(document).on('click', '.btn-qty-up', function() {
         const pid = $(this).attr('data-product-id');
         const size = $(this).attr('data-product-size');
@@ -52,9 +44,6 @@ $(document).ready(function() {
         }
     });
 
-    // ==========================================
-    // GIẢM SỐ LƯỢNG (-)
-    // ==========================================
     $(document).on('click', '.btn-qty-down', function() {
         const pid = $(this).attr('data-product-id');
         const size = $(this).attr('data-product-size');
@@ -67,9 +56,6 @@ $(document).ready(function() {
         updateCartQuantity(pid, size, 'down');
     });
 
-    // ==========================================
-    // BẮT SỰ KIỆN GÕ PHÍM TRỰC TIẾP (GIÁM SÁT REALTIME)
-    // ==========================================
     $(document).on('input', '.qty-input-manual', function() {
         let val = parseInt($(this).val());
         const maxQty = parseInt($(this).attr('data-product-max')) || 0;
@@ -82,15 +68,13 @@ $(document).ready(function() {
         }
     });
 
-    // THÊM MỚI: Bắt sự kiện ấn phím ENTER (Mã 13) để tương thích trên Chrome
     $(document).on('keypress', '.qty-input-manual', function(e) {
         if (e.which === 13) {
             e.preventDefault();
-            $(this).blur(); // Ép trình duyệt kích hoạt sự kiện 'change' bên dưới
+            $(this).blur();
         }
     });
 
-    // Khi gõ xong (Enter hoặc Click chuột ra ngoài) -> Gửi AJAX lưu xuống Backend
     $(document).on('change', '.qty-input-manual', function() {
         const pid = $(this).attr('data-product-id');
         const size = $(this).attr('data-product-size');
@@ -102,7 +86,6 @@ $(document).ready(function() {
             $(this).val(val);
         }
 
-        // Gọi Backend thông qua hàm dùng chung đã được sửa
         updateCartQuantity(pid, size, 'set', val);
     });
 
@@ -119,15 +102,13 @@ $(document).ready(function() {
     });
 });
 
-// ========== AJAX FUNCTIONS ==========
 
-// SỬA QUAN TRỌNG: Thêm tham số qty=0 và truyền quantity vào $.post
 function updateCartQuantity(pid, size, action, qty = 0) {
     $.post(contextPath + '/customer/update-cart', {
         product_id: pid,
         size: size,
         action: action,
-        quantity: qty // Đẩy con số khách hàng vừa gõ xuống Java
+        quantity: qty
     }, function() {
         refreshCartUI(true);
     }).fail(function() {
@@ -184,7 +165,46 @@ function updateCartBadge() {
     $('#cartBadge').text(rowCount);
 }
 
-// ========== TOAST ENGINE ==========
-function showToast(message, type = "info") {
-    UI.toast(message, type);
+let toastTimeout;
+function showToast(message, duration = 3000) {
+    $('#ivyAppToast').remove();
+    clearTimeout(toastTimeout);
+
+    if ($('#ivyToastCSS').length === 0) {
+        $('head').append(`
+            <style id="ivyToastCSS">
+                #ivyAppToast {
+                    position: fixed !important;
+                    top: 100px !important;
+                    right: -450px; 
+                    min-width: 300px !important;
+                    padding: 16px 24px !important;
+                    border-radius: 8px !important;
+                    z-index: 9999999 !important;
+                    color: #fff !important;
+                    font-weight: 600 !important;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.25) !important;
+                    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+                    bottom: auto !important;
+                }
+                #ivyAppToast.active { right: 20px !important; }
+            </style>
+        `);
+    }
+
+    const $toast = $('<div id="ivyAppToast"></div>');
+    $('body').append($toast);
+
+    let bgColor = '#28a745';
+    let msgLower = message.toLowerCase();
+    if (msgLower.includes('xóa') || message.includes('!')) bgColor = '#dc3545';
+    else if (msgLower.includes('lỗi') || msgLower.includes('vui lòng') || msgLower.includes('chỉ còn')) bgColor = '#ffc107';
+
+    $toast.text(message).css({ 'background-color': bgColor, 'color': (bgColor === '#ffc107' ? '#000' : '#fff') });
+    setTimeout(() => { $toast.addClass('active'); }, 10);
+
+    toastTimeout = setTimeout(() => {
+        $toast.removeClass('active');
+        setTimeout(() => { $toast.remove(); }, 500);
+    }, duration);
 }
