@@ -24,7 +24,7 @@ Khách hỏi
 │  • Chuẩn hóa: lowercase, bỏ dấu câu, teencode (ko→không)  │
 │  • Bỏ dấu: NFKD + thay 'đ'→'d' (Unicode không tách được)  │
 │  • Token matching: tránh bắt nhầm "gia"≠"giao", "ao"≠"sao"│
-│  • 16 intent, 8 quy tắc phân xử, trích entity             │
+│  • 17 intent, 8 quy tắc phân xử, trích entity             │
 │    (order_code DH1234, size, color, price_range, keyword) │
 └───────────────┬───────────────────────────────────────────┘
                 │ chưa đủ tự tin
@@ -46,8 +46,8 @@ Khách hỏi
 └───────────────┬──────────────────────────────────────────┘
                 │
                 ▼
-        Tool thực thi trên MySQL (database `sys`)
-        search_products · check_stock · lookup_faq · get_order
+        Tool thực thi trên MySQL (database `fashionecom`)
+        search_products · rank_products · check_stock · lookup_faq · get_order
 ```
 
 **Nguyên tắc thiết kế:** JEV là bộ phân loại **chính**; Rule giữ vai trò *bảo vệ* (chặn câu ngoài phạm vi, trích entity bằng regex) và *short-circuit* những câu không thể mơ hồ (mã đơn `DH1234`, "hủy đơn", chào hỏi). Lý do: đo trên tập test, JEV (80.4%) vượt Rule (71.7%) ở nhóm câu khó.
@@ -63,10 +63,10 @@ chatbot-service/
 │   ├── router.py         # HybridRouter — định tuyến 3 tầng + ngưỡng
 │   ├── intent_matcher.py # Tầng 1: rule + entity extraction
 │   ├── jev_service.py    # Tầng 2: embedding matcher (E5-small)
-│   ├── llm_client.py     # Tầng 3: Ollama client + 4 tool schemas
-│   └── tools.py          # Thực thi tool trên MySQL thật (database `sys`)
+│   ├── llm_client.py     # Tầng 3: Ollama client + 5 tool schemas
+│   └── tools.py          # Thực thi tool trên MySQL thật (database `fashionecom`)
 ├── data/
-│   ├── intents.json      # 16 intent: keyword, pattern, entity, priority
+│   ├── intents.json      # 17 intent: keyword, pattern, entity, priority
 │   ├── centroids.json    # Vector centroid 16 intent (384 chiều) + mẫu câu
 │   ├── eval_cases.jsonl  # 322 câu đánh giá (train 276 / test 46)
 │   └── thresholds.json   # Ngưỡng đã tinh chỉnh
@@ -82,7 +82,7 @@ chatbot-service/
 │   ├── api_smoke.py             # Test endpoint FastAPI
 │   ├── webapp_integration_test.py # Test tích hợp web app ↔ FastAPI
 │   └── diagnose_errors.py       # Phân tích lỗi từng case
-├── INTENT_SPEC.md        # Đặc tả 16 intent + mẫu câu
+├── INTENT_SPEC.md        # Đặc tả 17 intent + mẫu câu
 ├── requirements.txt
 └── README.md             # (file này)
 ```
@@ -179,11 +179,12 @@ Thống kê phân bố route (tier1/tier2/tier3) và latency p50/p95 — phục 
 
 ---
 
-## 8. Bốn tool (truy vấn MySQL thật)
+## 8. Năm tool (truy vấn MySQL thật)
 
 | Tool | Chức năng | Bảng truy vấn |
 |---|---|---|
 | `search_products` | Tìm sản phẩm theo keyword/danh mục/màu/size/giá | `product`, `category` |
+| `rank_products` | Xếp hạng rẻ nhất/đắt nhất/mua nhiều nhất/xem nhiều nhất (lọc theo loại SP) | `product`, `category`, `OrderDetail`, `order`, `user_behavior_log` |
 | `check_stock` | Kiểm tra tồn kho theo tên/size/màu | `product` |
 | `lookup_faq` | Trả lời chính sách (ship/đổi trả/thanh toán/khuyến mãi/size/bảo hành) | tĩnh |
 | `get_order` | Tra trạng thái đơn theo mã `DHxxxx` hoặc SĐT | `order` |
@@ -195,7 +196,7 @@ Thống kê phân bố route (tier1/tier2/tier3) và latency p50/p95 — phục 
 
 ## 9. Kết quả đo lường
 
-Tập đánh giá: 322 câu (train 276 / **test 46 hold-out**), 16 intent.
+Tập đánh giá: 322 câu (train 276 / **test 46 hold-out**), 16 intent gốc (intent `product_ranking` mới chỉ do Rule bắt — chưa có centroid JEV).
 
 | Phương án | Accuracy (test 46) | Accuracy (toàn bộ 322) | Latency |
 |---|---|---|---|

@@ -3,5 +3,10 @@
 target/
 *.class
 out/
+<<<<<<< Updated upstream
 .vscode/
 __pycache__/
+=======
+*.zip
+*.pyc
+>>>>>>> Stashed changes
