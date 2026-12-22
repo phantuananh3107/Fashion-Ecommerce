@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="<c:url value='/templates/admin/css/manager-user.css'/>">
 
   <link href="<c:url value='/templates/admin/css/style.css'/>" rel="stylesheet" />
+  <link href="<c:url value='/templates/shared/css/ui.css'/>" rel="stylesheet" />
 <title><dec:title default="Trang admin"/></title>
 </head>
 <body>
@@ -68,6 +69,7 @@
   <script src="<c:url value='/templates/admin/php-email-form/validate.js'/>"></script>
 
   <!-- Template Main JS File -->
+  <script src="<c:url value='/templates/shared/js/ui.js'/>"></script>
   <script src="<c:url value='/templates/admin/js/main.js'/>"></script>
   <script src="<c:url value='/templates/admin/js/products-list.js'/>"></script>
   <script src="<c:url value='/templates/admin/js/validate-product.js'/>"></script>

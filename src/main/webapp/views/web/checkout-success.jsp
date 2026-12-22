@@ -4,7 +4,7 @@
 
 
 <div class="success-page">
-    <div class="success-card">
+    <div class="success-card ui-success-panel">
 
         <i class="fas fa-check-circle icon-check"></i>
 

@@ -68,7 +68,15 @@ public class ImageSearchController extends HttpServlet {
             }
 
             String contentType = part.getContentType();
-            if (contentType == null || !contentType.toLowerCase().startsWith("image/")) {
+            String submittedName = part.getSubmittedFileName();
+            String lowerName = submittedName == null ? "" : submittedName.toLowerCase();
+            boolean imageExt = lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg")
+                    || lowerName.endsWith(".png") || lowerName.endsWith(".webp")
+                    || lowerName.endsWith(".gif") || lowerName.endsWith(".bmp");
+            boolean isImageType = contentType != null && contentType.toLowerCase().startsWith("image/");
+            // Không gate cứng theo content-type: trình duyệt/curl có thể gửi octet-stream cho .webp.
+            // Chấp nhận nếu MIME là image/* HOẶC đuôi file là định dạng ảnh (giống FastAPI).
+            if (!isImageType && !imageExt) {
                 session.setAttribute(SESSION_ERROR, "File bạn chọn không phải hình ảnh. Chỉ hỗ trợ JPG, PNG, WEBP.");
                 response.sendRedirect(request.getContextPath() + "/public/image-search");
                 return;

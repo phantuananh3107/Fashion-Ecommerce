@@ -8,11 +8,11 @@ import java.sql.SQLException;
 import com.mchange.v2.c3p0.ComboPooledDataSource;
 
 public class DBUtil {
-    public static final String HOST_NAME = "localhost";
-    public static final String DB_NAME = System.getenv("DB_NAME") != null ?System.getenv("DB_NAME") : "fashionecom";
-    public static final String DB_PORT = "3306";
-    public static final String USER_NAME = System.getenv("DB_USER") != null ?System.getenv("DB_USER") : "root";
-    public static final String PASSWORD = System.getenv("DB_PASS") != null ?System.getenv("DB_PASS") : "123456";
+    public static final String HOST_NAME = System.getenv().getOrDefault("DB_HOST", "localhost");
+    public static final String DB_NAME = System.getenv().getOrDefault("DB_NAME", "fashionecom");
+    public static final String DB_PORT = System.getenv().getOrDefault("DB_PORT", "3306");
+    public static final String USER_NAME = System.getenv().getOrDefault("DB_USER", "root");
+    public static final String PASSWORD = System.getenv().getOrDefault("DB_PASS", "40021052");
     public static final String DB_DRIVER = "com.mysql.cj.jdbc.Driver";
     public static final int DB_MIN_CONNECTIONS = 2;
     public static final int DB_MAX_CONNECTIONS = 4;

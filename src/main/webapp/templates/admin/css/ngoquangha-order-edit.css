@@ -274,7 +274,7 @@ input, select, textarea {
 .section-8 .message {
   margin-top: 4px;
   font-size: 14px;
-  color: #EF3826;
+  color: var(--ui-error-text, #c62828);
 }
 
 @media (max-width: 767.98px) {

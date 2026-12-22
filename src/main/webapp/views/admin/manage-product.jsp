@@ -13,14 +13,14 @@
         </div>
 
         <c:if test="${not empty sessionScope.message}">
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <div class="alert alert-success ui-notice ui-notice-success alert-dismissible fade show" role="alert">
                 ${sessionScope.message}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
             <c:remove var="message" scope="session"/>
         </c:if>
         <c:if test="${not empty sessionScope.errorMessage}">
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <div class="alert alert-danger ui-notice ui-notice-error alert-dismissible fade show" role="alert">
                 ${sessionScope.errorMessage}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
@@ -88,7 +88,7 @@
                                                         <p class="card-text">Ngày tạo: ${product.createdAt}</p>
                                                         <div class="d-flex justify-content-between">
                                                             <a href="<c:url value='/admin-edit-product?id=${product.productId}'/>" class="btn btn-warning btn-sm">Sửa</a>
-                                                            <a href="<c:url value='/admin-delete-product?id=${product.productId}'/>" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc muốn chuyển sản phẩm này vào thùng rác?')">Xóa</a>
+                                                            <a href="<c:url value='/admin-delete-product?id=${product.productId}'/>" class="btn btn-danger btn-sm" data-confirm="Bạn có chắc muốn chuyển sản phẩm này vào thùng rác?" data-confirm-danger="true">Xóa</a>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -113,8 +113,8 @@
                                                         <p class="card-text">Danh mục: ${product.categoryName}</p>
                                                         <p class="card-text">Ngày tạo: ${product.createdAt}</p>
                                                         <div class="d-flex justify-content-between">
-                                                            <a href="<c:url value='/admin/admin-restore-product?id=${product.productId}'/>" class="btn btn-success btn-sm" onclick="return confirm('Bạn có chắc muốn khôi phục sản phẩm này?')">Khôi phục</a>
-                                                            <a href="<c:url value='/admin/admin-permanently-delete-product?id=${product.productId}'/>" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc muốn xóa vĩnh viễn sản phẩm này?')">Xóa vĩnh viễn</a>
+                                                            <a href="<c:url value='/admin/admin-restore-product?id=${product.productId}'/>" class="btn btn-success btn-sm" data-confirm="Bạn có chắc muốn khôi phục sản phẩm này?">Khôi phục</a>
+                                                            <a href="<c:url value='/admin/admin-permanently-delete-product?id=${product.productId}'/>" class="btn btn-danger btn-sm" data-confirm="Bạn có chắc muốn xóa vĩnh viễn sản phẩm này?" data-confirm-danger="true">Xóa vĩnh viễn</a>
                                                         </div>
                                                     </div>
                                                 </div>

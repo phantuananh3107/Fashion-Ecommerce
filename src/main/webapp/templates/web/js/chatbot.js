@@ -96,7 +96,7 @@ $(document).ready(function () {
             type: 'POST',
             data: { message: message },
             dataType: 'json',
-            timeout: 30000,
+            timeout: 90000,
             success: function (response) {
                 removeLoading();
                 if (response.success) {

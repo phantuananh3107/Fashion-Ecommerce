@@ -11,10 +11,10 @@
                 <div class="card-body p-4">
 
                     <c:if test="${not empty message}">
-                        <div class="alert alert-success fw-bold">${message}</div>
+                        <div class="alert alert-success ui-notice ui-notice-success fw-bold">${message}</div>
                     </c:if>
                     <c:if test="${not empty error}">
-                        <div class="alert alert-danger fw-bold">${error}</div>
+                        <div class="alert alert-danger ui-notice ui-notice-error fw-bold">${error}</div>
                     </c:if>
 
                     <form action="${pageContext.request.contextPath}/customer/profile" method="POST">
@@ -58,4 +58,3 @@
         </div>
     </div>
 </div>
-

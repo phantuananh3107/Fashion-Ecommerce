@@ -10,13 +10,13 @@
         
         // Username validation
         if (username === '') {
-            alert('Vui lòng nhập tên đăng nhập!');
+            UI.toast('Vui lòng nhập tên đăng nhập!', 'error');
             form.classList.add('was-validated');
             return;
         }
 
          if (password === '') {
-            alert('Vui lòng nhập mật khẩu!');
+            UI.toast('Vui lòng nhập mật khẩu!', 'error');
             form.classList.add('was-validated');
             return;
         }

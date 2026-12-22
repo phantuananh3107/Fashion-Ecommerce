@@ -20,12 +20,18 @@ public class RecommendationService {
      * Personalized recommendations for a user/session using hybrid scoring.
      */
     public List<RecommendedProduct> forUser(Integer userId, String sessionId, int limit) {
+        return forUser(userId, sessionId, limit, null);
+    }
+
+    public List<RecommendedProduct> forUser(Integer userId, String sessionId, int limit, String sourceOverride) {
         if (limit <= 0) limit = 8;
         boolean hasUserId = (userId != null && userId > 0);
         boolean hasSessionId = (sessionId != null && !sessionId.isEmpty());
 
         if (!hasUserId && !hasSessionId) {
-            return trending(limit);
+            List<RecommendedProduct> result = trending(limit);
+            trackImpressions(userId, sessionId, result, sourceOverride);
+            return result;
         }
 
         // 1. Fetch user behavior log for category preferences and recent anchor products
@@ -81,7 +87,9 @@ public class RecommendationService {
         }
 
         if (isColdStart) {
-            return trending(limit);
+            List<RecommendedProduct> result = trending(limit);
+            trackImpressions(userId, sessionId, result, sourceOverride);
+            return result;
         }
 
         // 2. Fetch products user has already purchased to exclude them
@@ -139,12 +147,23 @@ public class RecommendationService {
             result = result.subList(0, limit);
         }
 
-        // Record IMPRESSION events
-        for (RecommendedProduct item : result) {
-            BehaviorTracker.trackImpression(userId, sessionId, item.getProduct().getProductId(), "HOME_PERSONAL");
-        }
+        trackImpressions(userId, sessionId, result, sourceOverride);
 
         return result;
+    }
+
+    private void trackImpressions(
+            Integer userId, String sessionId, List<RecommendedProduct> recommendations, String sourceOverride) {
+        for (RecommendedProduct item : recommendations) {
+            if (sourceOverride != null && !sourceOverride.isEmpty()) {
+                item.setSource(sourceOverride);
+            }
+            BehaviorTracker.trackImpression(
+                    userId,
+                    sessionId,
+                    item.getProduct().getProductId(),
+                    item.getSource());
+        }
     }
 
     /**

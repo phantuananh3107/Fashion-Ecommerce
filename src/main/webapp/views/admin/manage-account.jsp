@@ -182,7 +182,8 @@
   <script>
     // Hàm gọi API khóa User giữ nguyên
     async function confirmDelete(event, userId) {
-      if (confirm('Bạn có chắc chắn muốn ngừng hoạt động người dùng này?')) {
+      const confirmed = await UI["confirm"]('Bạn có chắc chắn muốn ngừng hoạt động người dùng này?', { danger: true });
+      if (confirmed) {
         try {
           const response = await fetch('admin-delete-user', {
             method: 'POST',
@@ -199,14 +200,14 @@
               if (statusCell) {
                 statusCell.innerHTML = '<div class="badge badge-red">Ngừng HĐ</div>';
               }
-              alert("Đã khóa tài khoản thành công!");
+              UI.toast("Đã khóa tài khoản thành công!", "success");
             }
           } else {
-            alert("Lỗi khi cập nhật trạng thái! (Có thể do lỗi Database)");
+            UI.toast("Lỗi khi cập nhật trạng thái! (Có thể do lỗi Database)", "error");
           }
         } catch (error) {
           console.error("Lỗi:", error);
-          alert("Lỗi kết nối đến máy chủ.");
+          UI.toast("Lỗi kết nối đến máy chủ.", "error");
         }
       }
     }

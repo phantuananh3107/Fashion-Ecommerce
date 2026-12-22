@@ -37,7 +37,7 @@
 
             <c:choose>
                 <c:when test="${empty wishlistProducts}">
-                    <div class="alert alert-info text-center py-5">
+                    <div class="alert alert-info ui-notice ui-notice-info text-center py-5">
                         <i class="fa-regular fa-heart fa-3x mb-3 text-secondary"></i>
                         <h5>Bạn chưa có sản phẩm yêu thích nào.</h5>
                         <a href="${pageContext.request.contextPath}/home" class="btn btn-dark mt-2">Tiếp tục mua sắm</a>
@@ -106,7 +106,6 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     function toggleWishlist(productCode, element) {
         fetch('${pageContext.request.contextPath}/api/wishlist/toggle', {
@@ -119,27 +118,17 @@
             .then(response => response.json())
             .then(data => {
                 if (data.status === 'unauthorized') {
-                    Swal.fire({
-                        icon: 'warning',
+                    UI["confirm"]('Vui lòng đăng nhập để sử dụng tính năng này!', {
                         title: 'Chưa đăng nhập',
-                        text: 'Vui lòng đăng nhập để sử dụng tính năng này!',
-                        showCancelButton: true,
-                        confirmButtonText: 'Đăng nhập',
-                        cancelButtonText: 'Đóng'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
+                        confirmText: 'Đăng nhập',
+                        cancelText: 'Đóng'
+                    }).then((confirmed) => {
+                        if (confirmed) {
                             window.location.href = '${pageContext.request.contextPath}/public/login';
                         }
                     });
                 } else if (data.status === 'added' || data.status === 'removed') {
-                    Swal.fire({
-                        position: 'bottom-end',
-                        icon: data.status === 'added' ? 'success' : 'info',
-                        title: data.message,
-                        showConfirmButton: false,
-                        timer: 1500,
-                        toast: true
-                    });
+                    UI.toast(data.message, { type: 'success' });
 
                     // Xóa thẻ card sản phẩm khỏi màn hình một cách mượt mà khi bỏ tim
                     if (data.status === 'removed') {

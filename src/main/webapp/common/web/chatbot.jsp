@@ -141,6 +141,7 @@
         text-decoration: underline;
     }
 
+    /* User Message */
     .user-message {
         justify-content: flex-end;
     }
@@ -284,6 +285,12 @@
 
     .chatbot-toggle-btn.hidden {
         display: none;
+    }
+
+    body.cart-drawer-open #chatbot-widget,
+    body.cart-drawer-open #chatbot-toggle-btn {
+        visibility: hidden;
+        pointer-events: none;  /* Ẩn nút khi widget mở */
     }
 
     @media (max-width: 768px) {

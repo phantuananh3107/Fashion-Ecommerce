@@ -14,7 +14,7 @@
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/admin/admin-home">Home</a></li>
-                <li class="breadcrumb-item active">Recommendation CTR Report</li>
+                <li class="breadcrumb-item active">Báo cáo gợi ý</li>
             </ol>
         </nav>
     </div>
@@ -51,7 +51,7 @@
                             </div>
                             <div class="ps-3">
                                 <h3>${ctrList.size()} Vị trí</h3>
-                                <span class="text-muted small pt-2">vị trí khối gợi ý đang hoạt động trên hệ thống</span>
+                                <span class="text-muted small pt-2">nguồn khối gợi ý đang được thống kê</span>
                             </div>
                         </div>
                     </div>
@@ -86,7 +86,12 @@
                                                     </td>
                                                     <td class="text-center">${item.impressions}</td>
                                                     <td class="text-center">${item.clicks}</td>
-                                                    <td class="text-center fw-bold text-success">${item.ctr}%</td>
+                                                    <td class="text-center fw-bold text-success">
+                                                        <c:choose>
+                                                            <c:when test="${empty item.ctr}">–</c:when>
+                                                            <c:otherwise>${item.ctr}%</c:otherwise>
+                                                        </c:choose>
+                                                    </td>
                                                 </tr>
                                             </c:forEach>
                                         </c:when>

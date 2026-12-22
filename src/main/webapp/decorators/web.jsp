@@ -15,6 +15,7 @@
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
 	<link rel="stylesheet" href="<c:url value='/templates/web/css/style.css'/>" />
+	<link rel="stylesheet" href="<c:url value='/templates/shared/css/ui.css'/>" />
 
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 
@@ -40,6 +41,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
+<script src="<c:url value='/templates/shared/js/ui.js'/>"></script>
 <script src="<c:url value='/templates/web/js/swiper.js'/>"></script>
 
 <%-- Nếu đã dùng jQuery CDN ở trên Head thì không cần dòng jquery.js local này nữa --%>

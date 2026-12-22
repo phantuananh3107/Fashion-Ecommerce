@@ -1,9 +1,14 @@
 const contextPath = window.location.pathname.includes('/jsp_servlet_war_exploded') ? '/jsp_servlet_war_exploded' : '';
 
+function setCartDrawerOpen(isOpen) {
+    $('#miniCartSidebar, #miniCartOverlay').toggleClass('active', isOpen);
+    document.body.classList.toggle('cart-drawer-open', isOpen);
+}
+
 $(document).ready(function() {
     if (sessionStorage.getItem('keepMiniCartOpen') === 'true') {
         $('#miniCartSidebar').css('transition', 'none');
-        $('#miniCartSidebar, #miniCartOverlay').addClass('active');
+        setCartDrawerOpen(true);
         setTimeout(function() {
             $('#miniCartSidebar').css('transition', 'transform 0.3s ease-in-out');
         }, 50);
@@ -18,11 +23,11 @@ $(document).ready(function() {
             window.location.href = contextPath + '/customer/cart';
             return;
         }
-        $('#miniCartSidebar, #miniCartOverlay').addClass('active');
+        setCartDrawerOpen(true);
     });
 
     $(document).on('click', '#miniCartClose, #miniCartOverlay', function() {
-        $('#miniCartSidebar, #miniCartOverlay').removeClass('active');
+        setCartDrawerOpen(false);
     });
 
     $(document).on('click', '.btn-qty-up', function() {
@@ -35,7 +40,7 @@ $(document).ready(function() {
         if (currentQty < maxQty) {
             updateCartQuantity(pid, size, 'up');
         } else {
-            showToast("Kho chỉ còn tối đa " + maxQty + " sản phẩm!");
+            showToast("Kho chỉ còn tối đa " + maxQty + " sản phẩm!", "warning");
         }
     });
 
@@ -46,7 +51,7 @@ $(document).ready(function() {
         const currentQty = parseInt($input.val()) || 1;
 
         if (currentQty <= 1) {
-            showToast('! Đã xóa sản phẩm khỏi giỏ hàng');
+            showToast('! Đã xóa sản phẩm khỏi giỏ hàng', "success");
         }
         updateCartQuantity(pid, size, 'down');
     });
@@ -57,7 +62,7 @@ $(document).ready(function() {
 
         if (!isNaN(val)) {
             if (val > maxQty) {
-                showToast("Kho chỉ còn tối đa " + maxQty + " sản phẩm!");
+                showToast("Kho chỉ còn tối đa " + maxQty + " sản phẩm!", "warning");
                 $(this).val(maxQty); // Ép lùi về số max của kho ngay lập tức
             }
         }
@@ -84,12 +89,16 @@ $(document).ready(function() {
         updateCartQuantity(pid, size, 'set', val);
     });
 
-    $(document).on('click', '.btn-remove-item', function() {
-        if (confirm("Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?")) {
-            const pid = $(this).attr('data-product-id');
-            const size = $(this).attr('data-product-size');
+    // XÓA ITEM
+    $(document).on('click', '.btn-remove-item', function(e) {
+        e.preventDefault();
+        const button = this;
+        UI["confirm"]("Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?", { danger: true }).then(function(confirmed) {
+            if (!confirmed) return;
+            const pid = $(button).attr('data-product-id');
+            const size = $(button).attr('data-product-size');
             deleteCartItem(pid, size);
-        }
+        });
     });
 });
 
@@ -103,7 +112,7 @@ function updateCartQuantity(pid, size, action, qty = 0) {
     }, function() {
         refreshCartUI(true);
     }).fail(function() {
-        showToast('✗ Lỗi cập nhật số lượng');
+        showToast('✗ Lỗi cập nhật số lượng', "error");
     });
 }
 
@@ -134,7 +143,7 @@ function refreshCartUI(openSidebar = false) {
             updateCartBadge();
 
             if (openSidebar) {
-                $('#miniCartSidebar, #miniCartOverlay').addClass('active');
+                setCartDrawerOpen(true);
             }
         })
         .catch(error => console.error('Lỗi khi cập nhật giỏ hàng:', error));
@@ -145,7 +154,7 @@ function deleteCartItem(pid, size) {
         productId: pid,
         size: size
     }, function() {
-        showToast('! Đã xóa sản phẩm khỏi giỏ hàng');
+        showToast('! Đã xóa sản phẩm khỏi giỏ hàng', "success");
         refreshCartUI(true);
     });
 }
